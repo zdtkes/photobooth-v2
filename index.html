@@ -69,6 +69,7 @@ button.secondary{background:linear-gradient(135deg,#608cc9,#4a73b0);box-shadow:0
 </div>
 <script>
 const CLOUD_NAME="dipodk5c",UPLOAD_PRESET="photobooth";
+const GAS_URL="https://script.google.com/macros/s/AKfycbxBm9-ePFK_sbrsHE4lbf--2ysMlRRg7vtM1eH84inpERN7nWCpYSkY6pTRTcNfytgV/exec";
 const video=document.getElementById('video'),canvas=document.getElementById('canvas'),frameOverlay=document.getElementById('frameOverlay'),resultImage=document.getElementById('resultImage'),countdownEl=document.getElementById('countdown'),statusText=document.getElementById('statusText'),selectorContainer=document.getElementById('frameSelector'),camOverlay=document.getElementById('startCamOverlay');
 
 function drawStar(ctx,cx,cy,r,color,rot=0){
@@ -236,6 +237,19 @@ function takePhoto(){
   const d=canvas.toDataURL('image/jpeg',0.9);resultImage.src=d;resultImage.style.display='block';
   document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';selectorContainer.style.visibility='hidden';
   uploadToCloud(d);
+  backupToDrive(d);
+}
+
+function backupToDrive(b64){
+  if(!GAS_URL)return;
+  const n=new Date(),p=v=>String(v).padStart(2,"0");
+  const filename=`土庫68週年_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}_${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.jpg`;
+  fetch(GAS_URL,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({image:b64,filename})
+  }).catch(()=>{});
 }
 
 async function uploadToCloud(b64){
