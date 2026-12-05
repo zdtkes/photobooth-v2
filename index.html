@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>土庫 68 週年紀念照相館</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;padding:10px 0;background:linear-gradient(160deg,#162442 0%,#223a66 55%,#142038 100%);color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100dvh;overflow:hidden}
+h1{margin:4px 0;font-size:20px;letter-spacing:2px;flex-shrink:0;color:#fef58e;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.booth-wrapper{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:4px 12px}
+.booth-container{position:relative;height:100%;max-width:100%;aspect-ratio:3/4;background:#000;border-radius:18px;overflow:hidden;border:3px solid rgba(254,245,142,.45);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+video,#frameOverlay,#resultImage{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1)}
+#frameOverlay{pointer-events:none;z-index:2}
+#resultImage{z-index:3;display:none}
+#startCamOverlay{position:absolute;inset:0;background:rgba(20,32,56,.78);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+#countdown{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:100px;font-weight:bold;color:#fef58e;text-shadow:0 4px 20px rgba(0,0,0,.8);z-index:4;display:none}
+.bottom-panel{width:100%;display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-bottom:8px}
+#statusText{margin:4px 0;font-size:14px;color:#fef58e;text-align:center}
+.frame-selector{display:flex;gap:8px;padding:4px 15px;max-width:100vw;overflow-x:auto;align-items:center}
+.frame-btn{width:52px;height:68px;border:2px solid rgba(255,255,255,.18);border-radius:8px;background:#243a63;cursor:pointer;overflow:hidden;flex-shrink:0;transition:transform .15s,border-color .15s}
+.frame-btn.active{border-color:#fef58e;box-shadow:0 0 10px rgba(254,245,142,.5);transform:scale(1.08)}
+.frame-btn img{width:100%;height:100%;object-fit:cover}
+.upload-btn{width:52px;height:68px;border:2px dashed #f5b1ee;border-radius:8px;background:rgba(245,177,238,.15);color:#f5b1ee;cursor:pointer;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center}
+.controls{margin-top:8px;display:flex;gap:12px}
+button{padding:12px 26px;font-size:16px;font-weight:bold;border:none;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#ff7aa8,#f06292);color:#fff;box-shadow:0 4px 12px rgba(240,98,146,.35)}
+button:disabled{background:#666;box-shadow:none}
+button.secondary{background:linear-gradient(135deg,#608cc9,#4a73b0);box-shadow:0 4px 12px rgba(96,140,201,.35)}
+#qrModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center}
+.qr-box{background:#fff;color:#333;padding:24px;border-radius:20px;text-align:center;width:85vw;max-width:320px}
+#qrcode{margin:15px auto;display:flex;justify-content:center;min-height:200px;align-items:center}
+</style>
+</head>
+<body>
+<h1>✨ 土庫 68 週年紀念照相館 ✨</h1>
+<div class="booth-wrapper">
+  <div class="booth-container">
+    <video id="video" autoplay playsinline muted></video>
+    <img id="frameOverlay" src="">
+    <img id="resultImage" src="">
+    <div id="startCamOverlay">
+      <div style="font-size:15px;color:#ddd">請允許相機權限以開始拍照</div>
+      <button onclick="initCamera()">📷 點擊啟動相機</button>
+    </div>
+    <div id="countdown">3</div>
+  </div>
+</div>
+<div class="bottom-panel">
+  <div id="statusText">請點擊畫面中央啟動相機</div>
+  <div class="frame-selector" id="frameSelector">
+    <input type="file" id="customFrameInput" accept="image/png,image/webp" multiple style="display:none" onchange="handleCustomFrames(event)">
+    <div class="upload-btn" onclick="document.getElementById('customFrameInput').click()"><span>＋</span>上傳外框</div>
+  </div>
+  <div class="controls">
+    <button id="snapBtn" onclick="startCountdown()">📸 開始拍照</button>
+    <button id="retakeBtn" class="secondary" onclick="resetBooth()" style="display:none">🔄 重拍一張</button>
+    <button id="qrBtn" onclick="openQrModal()" style="display:none">📱 掃碼下載</button>
+  </div>
+</div>
+<canvas id="canvas" style="display:none"></canvas>
+<div id="qrModal">
+  <div class="qr-box">
+    <h2 style="margin-top:0;font-size:20px">掃描 QR Code 下載</h2>
+    <p style="font-size:14px;color:#666">開啟網頁後長按圖片即可儲存至手機</p>
+    <div id="qrcode"></div>
+    <button onclick="closeQrModal()" style="width:100%;margin-top:10px">關閉視窗</button>
+  </div>
+</div>
+<script>
+const CLOUD_NAME="dipodk5c",UPLOAD_PRESET="photobooth";
+const video=document.getElementById('video'),canvas=document.getElementById('canvas'),frameOverlay=document.getElementById('frameOverlay'),resultImage=document.getElementById('resultImage'),countdownEl=document.getElementById('countdown'),statusText=document.getElementById('statusText'),selectorContainer=document.getElementById('frameSelector'),camOverlay=document.getElementById('startCamOverlay');
+
+function drawStar(ctx,cx,cy,r,color,rot=0){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.fillStyle=color;ctx.beginPath();
+  for(let k=0;k<10;k++){const rad=k%2===0?r:r*0.46,a=k*Math.PI/5-Math.PI/2;ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);}
+  ctx.closePath();ctx.lineJoin="round";ctx.lineWidth=r*0.18;ctx.strokeStyle=color;ctx.stroke();ctx.fill();ctx.restore();
+}
+
+function drawBurst(ctx,cx,cy,r,rot=0){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.strokeStyle="rgba(255,255,255,0.92)";ctx.lineWidth=3;ctx.lineCap="round";
+  for(let k=0;k<4;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*-r,Math.sin(a)*-r);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}
+  ctx.restore();
+}
+
+function drawMarkerText(ctx,text,x,y,font,color){
+  ctx.save();ctx.font=font;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=color;ctx.fillText(text,x,y);
+  ctx.strokeStyle="rgba(255,255,255,0.45)";ctx.lineWidth=1.8;ctx.strokeText(text,x,y);
+  ctx.restore();
+}
+
+function makeFrame(i){
+  const c=document.createElement('canvas');c.width=900;c.height=1200;
+  const ctx=c.getContext('2d'),w=900,h=1200;
+  if(i===1){
+    // 1. 藍色底框與中間透明照片視窗
+    ctx.fillStyle="#608CC9";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(104,126,724,570);
+
+    // 2. 右側深藍蝴蝶結
+    ctx.save();ctx.translate(812,388);ctx.rotate(0.14);
+    ctx.fillStyle="#1B477D";ctx.strokeStyle="#FFFFFF";ctx.lineWidth=2.5;
+    // 左/右耳
+    [[-1,-1],[1,1]].forEach(([sx,sy])=>{
+      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(sx*62,-56,sx*78,-8);ctx.quadraticCurveTo(sx*72,42,0,10);ctx.closePath();ctx.fill();ctx.stroke();
+    });
+    // 緞帶下擺
+    ctx.beginPath();ctx.moveTo(-10,12);ctx.quadraticCurveTo(-48,72,-56,125);ctx.lineTo(-28,110);ctx.quadraticCurveTo(-18,62,-2,16);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(10,12);ctx.quadraticCurveTo(44,72,54,125);ctx.lineTo(26,110);ctx.quadraticCurveTo(16,62,2,16);ctx.closePath();ctx.fill();ctx.stroke();
+    // 中心結
+    ctx.beginPath();ctx.ellipse(0,4,15,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.restore();
+
+    // 3. 左上角對話框
+    ctx.save();ctx.translate(138,124);ctx.rotate(-0.24);
+    ctx.fillStyle="#1B477D";
+    ctx.beginPath();ctx.moveTo(-110,-28);ctx.lineTo(-108,-68);ctx.lineTo(-72,-44);ctx.lineTo(-56,-76);ctx.lineTo(-34,-46);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#FFD93D";ctx.lineWidth=10;ctx.lineJoin="round";
+    ctx.beginPath();ctx.ellipse(0,0,126,72,0,0.42,Math.PI*2+0.12);ctx.lineTo(66,118);ctx.closePath();
+    ctx.fill();ctx.stroke();
+    ctx.restore();
+
+    // 4. 下方階梯狀白底標語牌（土庫 / 六十八 週年紀念）
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(136,686);ctx.lineTo(482,696);ctx.lineTo(482,838);ctx.lineTo(852,816);
+    ctx.lineTo(814,1134);ctx.lineTo(314,1134);ctx.lineTo(314,868);ctx.lineTo(136,862);ctx.closePath();
+    ctx.fillStyle="#FFFFFF";ctx.fill();
+    ctx.lineJoin="round";ctx.strokeStyle="#1B477D";ctx.lineWidth=8;ctx.stroke();
+    ctx.strokeStyle="#E6C23D";ctx.lineWidth=4;ctx.stroke();
+    ctx.restore();
+
+    const now=new Date();
+    const dateStr=now.getFullYear()+"."+String(now.getMonth()+1).padStart(2,"0")+"."+String(now.getDate()).padStart(2,"0");
+    ctx.save();ctx.font="bold 32px 'Comic Sans MS','PingFang TC',sans-serif";ctx.fillStyle="#F5B1EE";ctx.textAlign="center";
+    ctx.fillText(dateStr,654,804);ctx.restore();
+
+    drawMarkerText(ctx,"土 庫",309,782,"900 108px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif","#1B477D");
+    drawMarkerText(ctx,"六十八",576,940,"900 104px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif","#1B477D");
+    ctx.save();ctx.strokeStyle="#1B477D";ctx.lineWidth=7;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(366,994);ctx.quadraticCurveTo(576,986,790,994);ctx.stroke();ctx.restore();
+    drawMarkerText(ctx,"週年紀念",568,1072,"900 92px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif","#1B477D");
+
+    // 5. 左下角 68 生日蛋糕
+    ctx.save();ctx.translate(148,1022);ctx.rotate(-0.12);
+    // 粉色蛋糕體
+    ctx.fillStyle="#F5B1EE";
+    ctx.beginPath();ctx.moveTo(-102,-22);ctx.lineTo(102,-22);ctx.lineTo(86,88);ctx.quadraticCurveTo(84,104,68,106);ctx.quadraticCurveTo(0,114,-68,106);ctx.quadraticCurveTo(-84,104,-86,88);ctx.closePath();ctx.fill();
+    // 蛋糕數字 68
+    ctx.fillStyle="#4D78BC";ctx.font="900 80px 'Arial Rounded MT Bold','PingFang TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("68",0,56);
+    // 白色奶油波浪頂層
+    ctx.fillStyle="#FFFFFF";
+    ctx.beginPath();ctx.arc(-84,-18,28,0,Math.PI*2);ctx.arc(-42,-26,32,0,Math.PI*2);ctx.arc(0,-28,34,0,Math.PI*2);ctx.arc(42,-26,32,0,Math.PI*2);ctx.arc(84,-18,28,0,Math.PI*2);
+    ctx.ellipse(0,-42,102,42,0,0,Math.PI*2);ctx.fill();
+    // 黃色小燭火/裝飾點
+    [[-64,-34],[-34,-54],[0,-18],[36,-54],[66,-34]].forEach(([dx,dy])=>{
+      ctx.fillStyle="#FFD93D";ctx.beginPath();ctx.moveTo(dx,dy-16);ctx.quadraticCurveTo(dx+14,dy+4,dx,dy+12);ctx.quadraticCurveTo(dx-14,dy+4,dx,dy-16);ctx.fill();
+    });
+    // 中央深藍蠟燭與粉紅火焰
+    ctx.fillStyle="#1B477D";ctx.beginPath();ctx.roundRect(-8,-102,16,56,6);ctx.fill();
+    ctx.fillStyle="#F5B1EE";ctx.beginPath();ctx.moveTo(0,-152);ctx.quadraticCurveTo(20,-124,0,-106);ctx.quadraticCurveTo(-20,-124,0,-152);ctx.fill();
+    ctx.restore();
+
+    // 6. 星星與星芒點綴
+    drawStar(ctx,108,425,30,"#FEF58E",0.25);
+    drawStar(ctx,852,278,15,"#FEF58E",-0.2);
+    drawStar(ctx,782,676,78,"#FEF58E",0.22);
+
+    drawStar(ctx,286,132,18,"#F5B1EE",-0.2);
+    drawStar(ctx,52,612,22,"#F5B1EE",0.35);
+    drawStar(ctx,756,526,36,"#F5B1EE",-0.15);
+    drawStar(ctx,822,1132,44,"#F5B1EE",0.18);
+
+    drawBurst(ctx,46,298,32,0.12);
+    drawBurst(ctx,140,545,30,0.28);
+    drawBurst(ctx,36,756,34,0.08);
+    drawBurst(ctx,788,200,36,0.2);
+    drawBurst(ctx,702,1152,36,0.15);
+  }
+  if(i===2){ctx.fillStyle="#181818";ctx.fillRect(0,0,75,h);ctx.fillRect(w-75,0,75,h);ctx.fillRect(0,0,w,40);ctx.fillRect(0,h-90,w,90);ctx.fillStyle="#f5f5f5";for(let y=30;y<h-30;y+=65){ctx.fillRect(20,y,35,42);ctx.fillRect(w-55,y,35,42);}ctx.fillStyle="#ff9f43";ctx.font="bold 30px monospace";ctx.textAlign="center";ctx.fillText("KODAK PORTRA 400 • SCENE 02",w/2,h-35);}
+  if(i===3){ctx.strokeStyle="#ff85a2";ctx.lineWidth=55;ctx.strokeRect(27,27,w-54,h-54);ctx.fillStyle="#ff85a2";ctx.fillRect(0,h-130,w,130);ctx.fillStyle="#fff";ctx.font="bold 42px sans-serif";ctx.textAlign="center";ctx.fillText("♥ SWEET MOMENT ♥",w/2,h-50);}
+  if(i===4){ctx.strokeStyle="#d4af37";ctx.lineWidth=35;ctx.strokeRect(17,17,w-34,h-34);ctx.fillStyle="rgba(20,20,20,0.85)";ctx.fillRect(180,h-110,w-360,70);ctx.strokeStyle="#d4af37";ctx.lineWidth=3;ctx.strokeRect(180,h-110,w-360,70);ctx.fillStyle="#f3e5ab";ctx.font="bold 32px serif";ctx.textAlign="center";ctx.fillText("VIP GUEST",w/2,h-64);}
+  if(i===5){ctx.strokeStyle="#00f2fe";ctx.lineWidth=24;ctx.strokeRect(25,25,w-50,h-50);ctx.strokeStyle="#ff007f";ctx.lineWidth=10;ctx.strokeRect(48,48,w-96,h-96);ctx.fillStyle="#00f2fe";ctx.font="bold 38px monospace";ctx.textAlign="left";ctx.fillText("REC ● [HD]",75,105);ctx.textAlign="right";ctx.fillStyle="#ff007f";ctx.fillText("PARTY NIGHT",w-75,h-75);}
+  if(i===6){ctx.fillStyle="#a8e6cf";ctx.fillRect(0,0,w,45);ctx.fillRect(0,0,45,h);ctx.fillRect(w-45,0,45,h);ctx.fillRect(0,h-150,w,150);ctx.fillStyle="#2d6a4f";ctx.font="bold 40px sans-serif";ctx.textAlign="center";ctx.fillText("🌿 GOOD VIBES ONLY 🌿",w/2,h-65);}
+  if(i===7){ctx.strokeStyle="rgba(255,255,255,0.9)";ctx.lineWidth=10;const L=110,P=55;ctx.beginPath();ctx.moveTo(P,P+L);ctx.lineTo(P,P);ctx.lineTo(P+L,P);ctx.stroke();ctx.beginPath();ctx.moveTo(w-P-L,P);ctx.lineTo(w-P,P);ctx.lineTo(w-P,P+L);ctx.stroke();ctx.beginPath();ctx.moveTo(P,h-P-L);ctx.lineTo(P,h-P);ctx.lineTo(P+L,h-P);ctx.stroke();ctx.beginPath();ctx.moveTo(w-P-L,h-P);ctx.lineTo(w-P,h-P);ctx.lineTo(w-P,h-P-L);ctx.stroke();ctx.strokeRect(w/2-60,h/2-60,120,120);ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("ISO 800 1/125s F1.8",w/2,h-65);}
+  if(i===8){ctx.strokeStyle="#e63946";ctx.lineWidth=30;ctx.strokeRect(15,15,w-30,h-30);ctx.fillStyle="#e63946";ctx.font="900 115px serif";ctx.textAlign="center";ctx.fillText("VOGUE",w/2,145);ctx.fillStyle="#fff";ctx.font="bold 36px sans-serif";ctx.textAlign="left";ctx.fillText("★ 年度最佳主角",65,h-120);}
+  return c.toDataURL('image/png');
+}
+
+function addBtn(name,url,custom){
+  const btn=document.createElement('div');btn.className='frame-btn';btn.title=name;
+  const img=document.createElement('img');img.src=url;btn.appendChild(img);
+  btn.onclick=()=>{document.querySelectorAll('.frame-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');frameOverlay.src=url;};
+  if(custom){document.querySelector('.upload-btn').insertAdjacentElement('afterend',btn);btn.click();return btn;}
+  selectorContainer.appendChild(btn);return btn;
+}
+
+function handleCustomFrames(e){
+  const files=e.target.files;if(!files||!files.length)return;
+  Array.from(files).forEach(f=>{const r=new FileReader();r.onload=(ev)=>{addBtn(f.name,ev.target.result,true);statusText.innerText="✅ 已套用："+f.name;};r.readAsDataURL(f);});
+  e.target.value="";
+}
+
+for(let i=1;i<=8;i++){const u=makeFrame(i),b=addBtn("樣式 "+i,u,false);if(i===1){b.classList.add('active');frameOverlay.src=u;}}
+
+async function initCamera(){
+  statusText.innerText="⏳ 正在請求相機權限...";
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){statusText.innerText="❌ 無法存取相機（請用手機/平板加密網頁開啟）";return;}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    video.srcObject=s;await video.play();camOverlay.style.display="none";statusText.innerText="請選擇或上傳外框並按下拍照";
+  }catch(err){statusText.innerText="❌ 找不到鏡頭或權限被拒（"+err.name+"）";}
+}
+
+function startCountdown(){
+  document.getElementById('snapBtn').disabled=true;
+  let c=3;countdownEl.style.display='block';countdownEl.innerText=c;
+  const t=setInterval(()=>{c--;if(c>0){countdownEl.innerText=c;return;}clearInterval(t);countdownEl.style.display='none';takePhoto();},1000);
+}
+
+function takePhoto(){
+  const w=900,h=1200;canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+  if(video.srcObject){
+    ctx.save();ctx.translate(w,0);ctx.scale(-1,1);
+    const vr=(video.videoWidth||3)/(video.videoHeight||4),tr=w/h;
+    let sx=0,sy=0,sw=video.videoWidth,sh=video.videoHeight;
+    if(vr>tr){sw=sh*tr;sx=(video.videoWidth-sw)/2;}
+    else{sh=sw/tr;sy=(video.videoHeight-sh)/2;}
+    ctx.drawImage(video,sx,sy,sw,sh,0,0,w,h);ctx.restore();
+  }else{
+    ctx.fillStyle="#2c3e50";ctx.fillRect(0,0,w,h);ctx.fillStyle="#ecf0f1";ctx.font="bold 42px sans-serif";ctx.textAlign="center";ctx.fillText("測試模擬畫面（未偵測到鏡頭）",w/2,h/2);
+  }
+  ctx.drawImage(frameOverlay,0,0,w,h);
+  const d=canvas.toDataURL('image/jpeg',0.9);resultImage.src=d;resultImage.style.display='block';
+  document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';selectorContainer.style.visibility='hidden';
+  uploadToCloud(d);
+}
+
+async function uploadToCloud(b64){
+  statusText.innerText="⏳ 正在產生專屬 QR Code，請稍候...";
+  const fd=new FormData();fd.append("file",b64);fd.append("upload_preset",UPLOAD_PRESET);
+  const p=location.protocol+"//";
+  const api=[p+"api","cloudinary","com"].join(".")+"/v1_1/"+CLOUD_NAME+"/image/upload";
+  try{
+    const res=await fetch(api,{method:"POST",body:fd});const data=await res.json();
+    if(data.secure_url){
+      statusText.innerText="✅ 照片準備完成！請點擊下方按鈕掃碼";document.getElementById('qrBtn').style.display='inline-block';
+      const qrSrc=[p+"api","qrserver","com"].join(".")+"/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(data.secure_url);
+      const qImg=document.createElement("img");qImg.src=qrSrc;qImg.style.width="200px";qImg.style.height="200px";
+      const qBox=document.getElementById("qrcode");qBox.innerHTML="";qBox.appendChild(qImg);
+      openQrModal();return;
+    }
+    statusText.innerText="❌ 上傳失敗："+(data.error?data.error.message:"請檢查設定");
+  }catch(e){statusText.innerText="❌ 網路連線異常，無法上傳照片";}
+}
+
+function openQrModal(){document.getElementById('qrModal').style.display='flex';}
+function closeQrModal(){document.getElementById('qrModal').style.display='none';}
+function resetBooth(){
+  resultImage.style.display='none';document.getElementById('snapBtn').style.display='inline-block';document.getElementById('snapBtn').disabled=false;
+  document.getElementById('retakeBtn').style.display='none';document.getElementById('qrBtn').style.display='none';
+  selectorContainer.style.visibility='visible';statusText.innerText="請選擇或上傳外框並按下拍照";
+}
+initCamera();
+</script>
+</body>
+</html>
