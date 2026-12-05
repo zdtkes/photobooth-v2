@@ -23,8 +23,8 @@ video{transform:scaleX(-1)}
 .frame-btn.active{border-color:#fef58e;box-shadow:0 0 10px rgba(254,245,142,.5);transform:scale(1.08)}
 .frame-btn img{width:100%;height:100%;object-fit:cover}
 .upload-btn{width:52px;height:68px;border:2px dashed #f5b1ee;border-radius:8px;background:rgba(245,177,238,.15);color:#f5b1ee;cursor:pointer;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center}
-.controls{margin-top:8px;display:flex;gap:12px}
-button{padding:12px 26px;font-size:16px;font-weight:bold;border:none;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#ff7aa8,#f06292);color:#fff;box-shadow:0 4px 12px rgba(240,98,146,.35)}
+.controls{margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 12px}
+button{padding:11px 20px;font-size:15px;font-weight:bold;border:none;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#ff7aa8,#f06292);color:#fff;box-shadow:0 4px 12px rgba(240,98,146,.35)}
 button:disabled{background:#666;box-shadow:none}
 button.secondary{background:linear-gradient(135deg,#608cc9,#4a73b0);box-shadow:0 4px 12px rgba(96,140,201,.35)}
 #qrModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center}
@@ -55,7 +55,8 @@ button.secondary{background:linear-gradient(135deg,#608cc9,#4a73b0);box-shadow:0
   <div class="controls">
     <button id="snapBtn" onclick="startCountdown()">📸 開始拍照</button>
     <button id="retakeBtn" class="secondary" onclick="resetBooth()" style="display:none">🔄 重拍一張</button>
-    <button id="qrBtn" onclick="openQrModal()" style="display:none">📱 掃碼下載</button>
+    <button id="downloadBtn" onclick="downloadPhoto()" style="display:none">💾 下載照片</button>
+    <button id="qrBtn" class="secondary" onclick="openQrModal()" style="display:none">📱 掃碼下載</button>
   </div>
 </div>
 <canvas id="canvas" style="display:none"></canvas>
@@ -235,20 +236,33 @@ function takePhoto(){
   }
   ctx.drawImage(frameOverlay,0,0,w,h);
   const d=canvas.toDataURL('image/jpeg',0.9);resultImage.src=d;resultImage.style.display='block';
-  document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';selectorContainer.style.visibility='hidden';
+  document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';document.getElementById('downloadBtn').style.display='inline-block';selectorContainer.style.visibility='hidden';
   uploadToCloud(d);
   backupToDrive(d);
 }
 
+function getPhotoFilename(){
+  const n=new Date(),p=v=>String(v).padStart(2,"0");
+  return `土庫68週年_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}_${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.jpg`;
+}
+
+function downloadPhoto(){
+  if(!resultImage.src)return;
+  const a=document.createElement('a');
+  a.href=resultImage.src;
+  a.download=getPhotoFilename();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 function backupToDrive(b64){
   if(!GAS_URL)return;
-  const n=new Date(),p=v=>String(v).padStart(2,"0");
-  const filename=`土庫68週年_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}_${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.jpg`;
   fetch(GAS_URL,{
     method:"POST",
     mode:"no-cors",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({image:b64,filename})
+    body:JSON.stringify({image:b64,filename:getPhotoFilename()})
   }).catch(()=>{});
 }
 
@@ -274,7 +288,7 @@ function openQrModal(){document.getElementById('qrModal').style.display='flex';}
 function closeQrModal(){document.getElementById('qrModal').style.display='none';}
 function resetBooth(){
   resultImage.style.display='none';document.getElementById('snapBtn').style.display='inline-block';document.getElementById('snapBtn').disabled=false;
-  document.getElementById('retakeBtn').style.display='none';document.getElementById('qrBtn').style.display='none';
+  document.getElementById('retakeBtn').style.display='none';document.getElementById('downloadBtn').style.display='none';document.getElementById('qrBtn').style.display='none';
   selectorContainer.style.visibility='visible';statusText.innerText="請選擇或上傳外框並按下拍照";
 }
 initCamera();
