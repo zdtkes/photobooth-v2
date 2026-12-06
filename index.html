@@ -6,7 +6,7 @@
 <title>🏆 閩語闖關頒獎台｜榮譽證書照相館</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body{margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 0%,rgba(255,217,61,.22),transparent 55%),linear-gradient(165deg,#1b1638 0%,#2c225a 55%,#16102c 100%);color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;height:100dvh;overflow:hidden}
+body{margin:0;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 0%,rgba(255,217,61,.22),transparent 55%),linear-gradient(165deg,#1b1638 0%,#2c225a 55%,#16102c 100%);color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;overflow:hidden}
 .podium-header{text-align:center;flex-shrink:0;padding:2px 12px}
 h1{margin:2px 0;font-size:clamp(18px,3.2vw,26px);letter-spacing:2px;color:#ffd93d;text-shadow:0 2px 10px rgba(255,217,61,.35)}
 .sub-badge{display:inline-block;font-size:clamp(11px,1.8vw,13px);color:#ffeaa7;background:rgba(255,217,61,.14);border:1px solid rgba(255,217,61,.38);padding:3px 12px;border-radius:999px;margin-top:2px}
@@ -33,9 +33,9 @@ h1{margin:2px 0;font-size:clamp(18px,3.2vw,26px);letter-spacing:2px;color:#ffd93
 .upload-card span{font-size:26px;line-height:1}
 .select-footer{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(255,217,61,.2);flex-shrink:0}
 #selectedLabel{font-size:13px;color:#ffeaa7;text-align:center}
-.booth-main{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-.booth-wrapper{flex:1;width:100%;min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px}
-.booth-container{position:relative;width:min(100cqw,calc((100cqh - 14px) * 3 / 4));height:min(calc(100cqh - 14px),calc(100cqw * 4 / 3));background:#000;border-radius:18px;overflow:hidden;border:3px solid rgba(255,217,61,.65);box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 24px rgba(255,217,61,.18)}
+.booth-main{flex:1;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.booth-wrapper{flex:1;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden}
+.booth-container{position:relative;width:300px;height:400px;max-width:100%;max-height:100%;background:#000;border-radius:6px;overflow:hidden;border:2px solid rgba(255,217,61,.65);box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 24px rgba(255,217,61,.18)}
 .podium-base{width:min(76%,300px);height:10px;background:linear-gradient(90deg,#d4af37,#ffd93d,#d4af37);border-radius:0 0 12px 12px;box-shadow:0 4px 14px rgba(255,217,61,.35);flex-shrink:0}
 video,#frameOverlay,#resultImage{position:absolute;top:0;left:0;width:100%;height:100%}
 video{object-fit:cover;transform:scaleX(-1)}
@@ -76,7 +76,7 @@ body.booth-active #boothScreen .step-tag,
 body.booth-active .podium-base{display:none}
 body.booth-active #boothScreen{max-width:100%}
 body.booth-active .booth-wrapper{padding:2px 4px}
-body.booth-active .booth-container{width:min(100cqw,calc(100cqh * 3 / 4));height:min(100cqh,calc(100cqw * 4 / 3));border-width:2px;border-radius:14px}
+body.booth-active .booth-container{border-width:2px;border-radius:6px}
 body.booth-active .bottom-panel{padding-top:2px}
 body.booth-active #statusText{margin:2px 0;font-size:12px}
 body.booth-active .controls{margin-top:4px;gap:8px}
@@ -551,12 +551,29 @@ renderFramePage();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFrameDates();});
 setInterval(syncFrameDates,30000);
 
+function fitSelectGrid(){
+  const grid=document.getElementById('frameSelector');
+  if(!grid||grid.offsetParent===null)return;
+  const cols=(window.innerWidth>=640||(window.innerWidth>window.innerHeight&&window.innerHeight<=580))?4:2;
+  const rows=cols===4?1:2;
+  const gap=10,lblH=28;
+  const maxCardW=(grid.clientWidth-gap*(cols-1)-8)/cols;
+  const maxCardH=(grid.clientHeight-gap*(rows-1)-8)/rows;
+  const cardW=Math.min(maxCardW,(maxCardH-lblH)*3/4);
+  if(cardW>40){
+    grid.style.gridTemplateColumns=`repeat(${cols}, ${Math.floor(cardW)}px)`;
+    grid.style.justifyContent='center';
+  }
+}
+
 function fitBoothBox(){
   const wrap=document.querySelector('.booth-wrapper'),box=document.querySelector('.booth-container');
-  if(!wrap||!box)return;
+  if(!wrap||!box||wrap.offsetParent===null)return;
+  box.style.width="0px";
+  box.style.height="0px";
   const cs=getComputedStyle(wrap);
-  const availW=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const availH=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const availW=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;
+  const availH=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;
   if(availW<=0||availH<=0)return;
   let w=availW,h=w*4/3;
   if(h>availH){h=availH;w=h*3/4;}
@@ -565,9 +582,14 @@ function fitBoothBox(){
 }
 
 const boothWrapEl=document.querySelector('.booth-wrapper');
-if(window.ResizeObserver&&boothWrapEl){new ResizeObserver(fitBoothBox).observe(boothWrapEl);}
-window.addEventListener('resize',fitBoothBox);
-window.addEventListener('orientationchange',()=>setTimeout(fitBoothBox,120));
+const frameGridEl=document.getElementById('frameSelector');
+if(window.ResizeObserver){
+  if(boothWrapEl)new ResizeObserver(fitBoothBox).observe(boothWrapEl);
+  if(frameGridEl)new ResizeObserver(fitSelectGrid).observe(frameGridEl);
+}
+window.addEventListener('resize',()=>{fitSelectGrid();fitBoothBox();});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{fitSelectGrid();fitBoothBox();},150));
+requestAnimationFrame(fitSelectGrid);
 
 function enterCameraMode(){
   syncFrameDates();
@@ -584,6 +606,7 @@ function backToSelect(){
   document.body.classList.remove('booth-active');
   document.getElementById('boothScreen').style.display='none';
   document.getElementById('selectScreen').style.display='flex';
+  requestAnimationFrame(fitSelectGrid);
 }
 
 async function initCamera(){
@@ -617,6 +640,7 @@ function takePhoto(){
   ctx.drawImage(frameOverlay,0,0,w,h);
   const d=canvas.toDataURL('image/jpeg',0.9);resultImage.src=d;resultImage.style.display='block';
   document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';document.getElementById('downloadBtn').style.display='inline-block';
+  requestAnimationFrame(fitBoothBox);
   uploadToCloud(d);
   backupToDrive(d);
 }
@@ -670,6 +694,7 @@ function resetBooth(){
   resultImage.style.display='none';document.getElementById('snapBtn').style.display='inline-block';document.getElementById('snapBtn').disabled=false;
   document.getElementById('retakeBtn').style.display='none';document.getElementById('downloadBtn').style.display='none';document.getElementById('qrBtn').style.display='none';
   statusText.innerText=video.srcObject?"✨ 站上頒獎台，準備好就按下拍照！":"請點擊畫面中央啟動相機";
+  requestAnimationFrame(fitBoothBox);
 }
 </script>
 </body>
