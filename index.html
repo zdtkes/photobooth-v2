@@ -2,61 +2,140 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>土庫 68 週年紀念照相館</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>🏆 閩語闖關頒獎台｜榮譽證書照相館</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-body{margin:0;padding:10px 0;background:linear-gradient(160deg,#162442 0%,#223a66 55%,#142038 100%);color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100dvh;overflow:hidden}
-h1{margin:4px 0;font-size:20px;letter-spacing:2px;flex-shrink:0;color:#fef58e;text-shadow:0 2px 8px rgba(0,0,0,.35)}
-.booth-wrapper{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:4px 12px}
-.booth-container{position:relative;height:100%;max-width:100%;aspect-ratio:3/4;background:#000;border-radius:18px;overflow:hidden;border:3px solid rgba(254,245,142,.45);box-shadow:0 10px 30px rgba(0,0,0,.55)}
-video,#frameOverlay,#resultImage{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
-video{transform:scaleX(-1)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 0%,rgba(255,217,61,.22),transparent 55%),linear-gradient(165deg,#1b1638 0%,#2c225a 55%,#16102c 100%);color:#fff;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;height:100dvh;overflow:hidden}
+.podium-header{text-align:center;flex-shrink:0;padding:2px 12px}
+h1{margin:2px 0;font-size:clamp(18px,3.2vw,26px);letter-spacing:2px;color:#ffd93d;text-shadow:0 2px 10px rgba(255,217,61,.35)}
+.sub-badge{display:inline-block;font-size:clamp(11px,1.8vw,13px);color:#ffeaa7;background:rgba(255,217,61,.14);border:1px solid rgba(255,217,61,.38);padding:3px 12px;border-radius:999px;margin-top:2px}
+.screen{flex:1;width:100%;max-width:960px;min-height:0;display:flex;flex-direction:column;align-items:center}
+#selectScreen{padding:6px 12px 4px;justify-content:space-between}
+#boothScreen{display:none;justify-content:space-between}
+.step-tag{font-size:clamp(12px,2vw,14px);font-weight:bold;color:#ffd93d;letter-spacing:1px;margin:4px 0 6px;flex-shrink:0;text-align:center}
+.frame-grid{flex:1;width:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:4px 2px 6px;align-content:start}
+@media(min-width:640px){.frame-grid{grid-template-columns:repeat(4,1fr);align-content:center}}
+@media(orientation:landscape) and (max-height:560px){.frame-grid{grid-template-columns:repeat(4,1fr)}}
+.pager-bar{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 0 6px;flex-shrink:0}
+.pager-bar button{padding:7px 14px;font-size:13px}
+#pageIndicator{font-size:13px;font-weight:bold;color:#ffeaa7;min-width:74px;text-align:center}
+.upload-inline-btn{background:rgba(245,177,238,.18);color:#f5b1ee;border:1.5px dashed #f5b1ee;box-shadow:none}
+.frame-grid::-webkit-scrollbar{width:6px}
+.frame-grid::-webkit-scrollbar-thumb{background:rgba(255,217,61,.35);border-radius:999px}
+.frame-card{position:relative;border:2px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.07);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s,box-shadow .15s}
+.frame-card:hover{transform:translateY(-2px)}
+.frame-card.active{border-color:#ffd93d;box-shadow:0 0 16px rgba(255,217,61,.55);background:rgba(255,217,61,.12)}
+.frame-card.active::after{content:"✓ 已選";position:absolute;top:6px;right:6px;background:#ffd93d;color:#1b1638;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.frame-card img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block;background:rgba(0,0,0,.18)}
+.frame-card .card-label{font-size:12px;font-weight:bold;text-align:center;padding:6px 4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upload-card{border:2px dashed #f5b1ee;border-radius:12px;background:rgba(245,177,238,.12);color:#f5b1ee;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4;font-size:12px;font-weight:bold;text-align:center;gap:6px;padding:8px}
+.upload-card span{font-size:26px;line-height:1}
+.select-footer{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(255,217,61,.2);flex-shrink:0}
+#selectedLabel{font-size:13px;color:#ffeaa7;text-align:center}
+.booth-main{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.booth-wrapper{flex:1;width:100%;min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px}
+.booth-container{position:relative;width:min(100cqw,calc((100cqh - 14px) * 3 / 4));height:min(calc(100cqh - 14px),calc(100cqw * 4 / 3));background:#000;border-radius:18px;overflow:hidden;border:3px solid rgba(255,217,61,.65);box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 24px rgba(255,217,61,.18)}
+.podium-base{width:min(76%,300px);height:10px;background:linear-gradient(90deg,#d4af37,#ffd93d,#d4af37);border-radius:0 0 12px 12px;box-shadow:0 4px 14px rgba(255,217,61,.35);flex-shrink:0}
+video,#frameOverlay,#resultImage{position:absolute;top:0;left:0;width:100%;height:100%}
+video{object-fit:cover;transform:scaleX(-1)}
+#frameOverlay,#resultImage{object-fit:contain}
 #frameOverlay{pointer-events:none;z-index:2}
 #resultImage{z-index:3;display:none}
-#startCamOverlay{position:absolute;inset:0;background:rgba(20,32,56,.78);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
-#countdown{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:100px;font-weight:bold;color:#fef58e;text-shadow:0 4px 20px rgba(0,0,0,.8);z-index:4;display:none}
-.bottom-panel{width:100%;display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-bottom:8px}
-#statusText{margin:4px 0;font-size:14px;color:#fef58e;text-align:center}
-.frame-selector{display:flex;gap:8px;padding:4px 15px;max-width:100vw;overflow-x:auto;align-items:center}
-.frame-btn{width:52px;height:68px;border:2px solid rgba(255,255,255,.18);border-radius:8px;background:#243a63;cursor:pointer;overflow:hidden;flex-shrink:0;transition:transform .15s,border-color .15s}
-.frame-btn.active{border-color:#fef58e;box-shadow:0 0 10px rgba(254,245,142,.5);transform:scale(1.08)}
-.frame-btn img{width:100%;height:100%;object-fit:cover}
-.upload-btn{width:52px;height:68px;border:2px dashed #f5b1ee;border-radius:8px;background:rgba(245,177,238,.15);color:#f5b1ee;cursor:pointer;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center}
-.controls{margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 12px}
-button{padding:11px 20px;font-size:15px;font-weight:bold;border:none;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#ff7aa8,#f06292);color:#fff;box-shadow:0 4px 12px rgba(240,98,146,.35)}
-button:disabled{background:#666;box-shadow:none}
-button.secondary{background:linear-gradient(135deg,#608cc9,#4a73b0);box-shadow:0 4px 12px rgba(96,140,201,.35)}
-#qrModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center}
-.qr-box{background:#fff;color:#333;padding:24px;border-radius:20px;text-align:center;width:85vw;max-width:320px}
+#startCamOverlay{position:absolute;inset:0;background:rgba(27,22,56,.82);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+#countdown{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(68px,14vw,112px);font-weight:bold;color:#ffd93d;text-shadow:0 4px 20px rgba(0,0,0,.85);z-index:4;display:none}
+.bottom-panel{width:100%;display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:4px}
+#statusText{margin:4px 0;font-size:clamp(13px,2vw,15px);color:#ffeaa7;text-align:center;padding:0 10px}
+.controls{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 10px}
+button{padding:11px 20px;font-size:clamp(14px,2vw,16px);font-weight:bold;border:none;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#ffd93d,#f39c12);color:#1b1638;box-shadow:0 4px 14px rgba(243,156,18,.38);transition:transform .12s,opacity .15s}
+button:active{transform:scale(.97)}
+button:disabled{background:#666;color:#ccc;box-shadow:none}
+button.primary-pink{background:linear-gradient(135deg,#ff7aa8,#f06292);color:#fff;box-shadow:0 4px 14px rgba(240,98,146,.38)}
+button.secondary{background:linear-gradient(135deg,#5d9cec,#3b7dd8);color:#fff;box-shadow:0 4px 12px rgba(93,156,236,.35)}
+#qrModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.qr-box{background:#fff;color:#333;padding:24px;border-radius:20px;text-align:center;width:100%;max-width:340px}
 #qrcode{margin:15px auto;display:flex;justify-content:center;min-height:200px;align-items:center}
+
+/* 平板 (iPad) 與桌機寬螢幕自適應 */
+@media(min-width:768px){
+  .frame-grid{grid-template-columns:repeat(4,1fr);gap:14px;padding:6px 8px 10px}
+  .select-footer{flex-direction:row;justify-content:space-between;padding:10px 8px 4px}
+}
+/* 橫向螢幕（手機橫放 / iPad 橫放 / 桌機寬窗）：左右並排，保留最大相框高度 */
+@media(orientation:landscape) and (min-width:640px){
+  .booth-main{flex-direction:row;align-items:center;justify-content:center;gap:16px;padding:4px 12px}
+  .booth-wrapper{height:100%;flex:1.2}
+  .bottom-panel{width:240px;flex-shrink:0;justify-content:center;gap:10px;padding:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,217,61,.22);border-radius:18px}
+  .controls{flex-direction:column;width:100%;padding:0}
+  .controls button{width:100%}
+}
+/* 拍照與成果預覽模式：隱藏上方標題與底座，讓即時鏡頭與照片成果預覽都最大化 */
+body.booth-active{padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+body.booth-active .podium-header,
+body.booth-active #boothScreen .step-tag,
+body.booth-active .podium-base{display:none}
+body.booth-active #boothScreen{max-width:100%}
+body.booth-active .booth-wrapper{padding:2px 4px}
+body.booth-active .booth-container{width:min(100cqw,calc(100cqh * 3 / 4));height:min(100cqh,calc(100cqw * 4 / 3));border-width:2px;border-radius:14px}
+body.booth-active .bottom-panel{padding-top:2px}
+body.booth-active #statusText{margin:2px 0;font-size:12px}
+body.booth-active .controls{margin-top:4px;gap:8px}
+body.booth-active .controls button{padding:9px 14px;font-size:13px}
+@media(orientation:landscape) and (min-width:640px){
+  body.booth-active .bottom-panel{width:200px;padding:12px}
+}
 </style>
 </head>
 <body>
-<h1>✨ 土庫 68 週年紀念照相館 ✨</h1>
-<div class="booth-wrapper">
-  <div class="booth-container">
-    <video id="video" autoplay playsinline muted></video>
-    <img id="frameOverlay" src="">
-    <img id="resultImage" src="">
-    <div id="startCamOverlay">
-      <div style="font-size:15px;color:#ddd">請允許相機權限以開始拍照</div>
-      <button onclick="initCamera()">📷 點擊啟動相機</button>
-    </div>
-    <div id="countdown">3</div>
+<div class="podium-header">
+  <h1>🏆 閩語闖關頒獎台 🏆</h1>
+  <div class="sub-badge">✨ 過關榮譽證書拍貼區 ✨</div>
+</div>
+
+<!-- 步驟一：先選樣框 -->
+<div id="selectScreen" class="screen">
+  <div class="step-tag">STEP 1｜請挑選相框（每頁顯示 4 款）</div>
+  <input type="file" id="customFrameInput" accept="image/png,image/webp" multiple style="display:none" onchange="handleCustomFrames(event)">
+  <div class="frame-grid" id="frameSelector"></div>
+  <div class="pager-bar">
+    <button id="prevPageBtn" class="secondary" onclick="changePage(-1)">◀ 上一頁</button>
+    <span id="pageIndicator">第 1 / 4 頁</span>
+    <button id="nextPageBtn" class="secondary" onclick="changePage(1)">下一頁 ▶</button>
+    <button class="upload-inline-btn" onclick="document.getElementById('customFrameInput').click()">＋ 上傳外框</button>
+  </div>
+  <div class="select-footer">
+    <div id="selectedLabel">目前選擇：榮譽證書・藍金</div>
+    <button onclick="enterCameraMode()" style="width:100%;max-width:320px;font-size:16px;padding:13px 24px">📷 選好了！進入頒獎台拍照 →</button>
   </div>
 </div>
-<div class="bottom-panel">
-  <div id="statusText">請點擊畫面中央啟動相機</div>
-  <div class="frame-selector" id="frameSelector">
-    <input type="file" id="customFrameInput" accept="image/png,image/webp" multiple style="display:none" onchange="handleCustomFrames(event)">
-    <div class="upload-btn" onclick="document.getElementById('customFrameInput').click()"><span>＋</span>上傳外框</div>
-  </div>
-  <div class="controls">
-    <button id="snapBtn" onclick="startCountdown()">📸 開始拍照</button>
-    <button id="retakeBtn" class="secondary" onclick="resetBooth()" style="display:none">🔄 重拍一張</button>
-    <button id="downloadBtn" onclick="downloadPhoto()" style="display:none">💾 下載照片</button>
-    <button id="qrBtn" class="secondary" onclick="openQrModal()" style="display:none">📱 掃碼下載</button>
+
+<!-- 步驟二：頒獎台拍照模式 -->
+<div id="boothScreen" class="screen">
+  <div class="step-tag">STEP 2｜站上頒獎台・準備留念</div>
+  <div class="booth-main">
+    <div class="booth-wrapper">
+      <div class="booth-container">
+        <video id="video" autoplay playsinline muted></video>
+        <img id="frameOverlay" src="">
+        <img id="resultImage" src="">
+        <div id="startCamOverlay">
+          <div style="font-size:15px;color:#eee">請允許相機權限以站上頒獎台拍照</div>
+          <button class="primary-pink" onclick="initCamera()">📷 點擊啟動相機</button>
+        </div>
+        <div id="countdown">3</div>
+      </div>
+      <div class="podium-base"></div>
+    </div>
+    <div class="bottom-panel">
+      <div id="statusText">請點擊畫面中央啟動相機</div>
+      <div class="controls">
+        <button id="backBtn" class="secondary" onclick="backToSelect()">⬅️ 重選相框</button>
+        <button id="snapBtn" class="primary-pink" onclick="startCountdown()">📸 開始拍照</button>
+        <button id="retakeBtn" class="secondary" onclick="resetBooth()" style="display:none">🔄 重拍一張</button>
+        <button id="downloadBtn" onclick="downloadPhoto()" style="display:none">💾 下載照片</button>
+        <button id="qrBtn" class="secondary" onclick="openQrModal()" style="display:none">📱 掃碼下載</button>
+      </div>
+    </div>
   </div>
 </div>
 <canvas id="canvas" style="display:none"></canvas>
@@ -70,6 +149,12 @@ button.secondary{background:linear-gradient(135deg,#608cc9,#4a73b0);box-shadow:0
 </div>
 <script>
 const CLOUD_NAME="dipodk5c",UPLOAD_PRESET="photobooth";
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r=0){
+    const rad=Math.min(typeof r==='number'?r:r[0]||0,w/2,h/2);
+    this.moveTo(x+rad,y);this.arcTo(x+w,y,x+w,y+h,rad);this.arcTo(x+w,y+h,x,y+h,rad);this.arcTo(x,y+h,x,y,rad);this.arcTo(x,y,x+w,y,rad);this.closePath();return this;
+  };
+}
 const GAS_URL="https://script.google.com/macros/s/AKfycbxBm9-ePFK_sbrsHE4lbf--2ysMlRRg7vtM1eH84inpERN7nWCpYSkY6pTRTcNfytgV/exec";
 const video=document.getElementById('video'),canvas=document.getElementById('canvas'),frameOverlay=document.getElementById('frameOverlay'),resultImage=document.getElementById('resultImage'),countdownEl=document.getElementById('countdown'),statusText=document.getElementById('statusText'),selectorContainer=document.getElementById('frameSelector'),camOverlay=document.getElementById('startCamOverlay');
 
@@ -92,127 +177,421 @@ function drawMarkerText(ctx,text,x,y,font,color){
   ctx.restore();
 }
 
+function drawBow(ctx,cx,cy,rot,fillColor){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  ctx.fillStyle=fillColor;ctx.strokeStyle="#FFFFFF";ctx.lineWidth=2.5;
+  [[-1,-1],[1,1]].forEach(([sx])=>{
+    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(sx*62,-56,sx*78,-8);ctx.quadraticCurveTo(sx*72,42,0,10);ctx.closePath();ctx.fill();ctx.stroke();
+  });
+  ctx.beginPath();ctx.moveTo(-10,12);ctx.quadraticCurveTo(-48,72,-56,125);ctx.lineTo(-28,110);ctx.quadraticCurveTo(-18,62,-2,16);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(10,12);ctx.quadraticCurveTo(44,72,54,125);ctx.lineTo(26,110);ctx.quadraticCurveTo(16,62,2,16);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,4,15,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.restore();
+}
+
+function drawSpeechBubble(ctx,cx,cy,rot,borderColor,accentColor,label,textColor){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  ctx.fillStyle=accentColor;
+  ctx.beginPath();ctx.moveTo(-110,-28);ctx.lineTo(-108,-68);ctx.lineTo(-72,-44);ctx.lineTo(-56,-76);ctx.lineTo(-34,-46);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#FFFFFF";ctx.strokeStyle=borderColor;ctx.lineWidth=10;ctx.lineJoin="round";
+  ctx.beginPath();ctx.ellipse(0,0,126,72,0,0.42,Math.PI*2+0.12);ctx.lineTo(66,118);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  if(label){
+    ctx.fillStyle=textColor||accentColor;ctx.font="900 44px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,2);
+  }
+  ctx.restore();
+}
+
+function getTodayDateStr(){
+  const now=new Date();
+  return now.getFullYear()+"."+String(now.getMonth()+1).padStart(2,"0")+"."+String(now.getDate()).padStart(2,"0");
+}
+
+function drawSteppedPlaque(ctx,outerColor,innerColor,dateColor,topText,mainText,subText,textColor){
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(136,686);ctx.lineTo(482,696);ctx.lineTo(482,838);ctx.lineTo(852,816);
+  ctx.lineTo(814,1134);ctx.lineTo(314,1134);ctx.lineTo(314,868);ctx.lineTo(136,862);ctx.closePath();
+  ctx.fillStyle="#FFFFFF";ctx.fill();
+  ctx.lineJoin="round";ctx.strokeStyle=outerColor;ctx.lineWidth=8;ctx.stroke();
+  ctx.strokeStyle=innerColor;ctx.lineWidth=4;ctx.stroke();
+  ctx.restore();
+
+  const dateStr=getTodayDateStr();
+  ctx.save();ctx.font="bold 32px 'Comic Sans MS','PingFang TC',sans-serif";ctx.fillStyle=dateColor;ctx.textAlign="center";
+  ctx.fillText(dateStr,654,804);ctx.restore();
+
+  const fontFam="'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif";
+  drawMarkerText(ctx,topText,309,782,(topText.length>3?"900 72px ":"900 104px ")+fontFam,textColor);
+  drawMarkerText(ctx,mainText,576,940,(mainText.length>4?"900 84px ":"900 98px ")+fontFam,textColor);
+  ctx.save();ctx.strokeStyle=textColor;ctx.lineWidth=7;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(366,994);ctx.quadraticCurveTo(576,986,790,994);ctx.stroke();ctx.restore();
+  drawMarkerText(ctx,subText,568,1072,"900 86px "+fontFam,textColor);
+}
+
+function drawRosetteMedal(ctx,cx,cy,rot,mainColor,ribbonColor,textColor,label){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  // 緞帶雙尾
+  ctx.fillStyle=ribbonColor;
+  ctx.beginPath();ctx.moveTo(-42,35);ctx.lineTo(-68,135);ctx.lineTo(-28,112);ctx.lineTo(-4,138);ctx.lineTo(-4,35);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(42,35);ctx.lineTo(68,135);ctx.lineTo(28,112);ctx.lineTo(4,138);ctx.lineTo(4,35);ctx.closePath();ctx.fill();
+  // 齒狀徽章外圈
+  ctx.fillStyle=mainColor;ctx.beginPath();
+  for(let k=0;k<24;k++){const rad=k%2===0?82:70,a=k*Math.PI/12;ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);}
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#FFFFFF";ctx.beginPath();ctx.arc(0,0,58,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=ribbonColor;ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle=textColor;ctx.font="900 "+(label.length>2?34:48)+"px 'Arial Rounded MT Bold','PingFang TC',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,2);
+  ctx.restore();
+}
+
+function drawTrophy(ctx,cx,cy,rot,cupColor,baseColor,textColor,label){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  // 把手
+  ctx.strokeStyle=cupColor;ctx.lineWidth=14;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(-62,-32,30,Math.PI*0.5,Math.PI*1.5);ctx.stroke();
+  ctx.beginPath();ctx.arc(62,-32,30,-Math.PI*0.5,Math.PI*0.5);ctx.stroke();
+  // 獎盃底座
+  ctx.fillStyle=baseColor;
+  ctx.beginPath();ctx.roundRect(-14,22,28,42,6);ctx.fill();
+  ctx.beginPath();ctx.roundRect(-58,60,116,38,10);ctx.fill();
+  // 獎盃杯身
+  ctx.fillStyle=cupColor;
+  ctx.beginPath();ctx.moveTo(-68,-74);ctx.lineTo(68,-74);ctx.quadraticCurveTo(64,26,0,34);ctx.quadraticCurveTo(-64,26,-68,-74);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#FFFFFF";ctx.font="900 32px 'Arial Rounded MT Bold','PingFang TC',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,-22);
+  ctx.fillStyle=textColor;ctx.font="bold 22px sans-serif";ctx.fillText("PASS",0,79);
+  ctx.restore();
+}
+
+function drawCrownSeal(ctx,cx,cy,rot,sealColor,crownColor,textColor,label){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  // 皇冠
+  ctx.fillStyle=crownColor;
+  ctx.beginPath();ctx.moveTo(-58,-54);ctx.lineTo(-68,-112);ctx.lineTo(-28,-78);ctx.lineTo(0,-122);ctx.lineTo(28,-78);ctx.lineTo(68,-112);ctx.lineTo(58,-54);ctx.closePath();ctx.fill();
+  // 圓形印章
+  ctx.fillStyle=sealColor;ctx.beginPath();ctx.arc(0,18,74,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#FFFFFF";ctx.lineWidth=6;ctx.setLineDash([10,8]);ctx.beginPath();ctx.arc(0,18,62,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=textColor;ctx.font="900 54px 'Arial Rounded MT Bold','PingFang TC',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,20);
+  ctx.restore();
+}
+
+function drawFrameDecorations(ctx,starColor1,starColor2){
+  drawStar(ctx,108,425,30,starColor1,0.25);
+  drawStar(ctx,852,278,15,starColor1,-0.2);
+  drawStar(ctx,782,676,78,starColor1,0.22);
+
+  drawStar(ctx,286,132,18,starColor2,-0.2);
+  drawStar(ctx,52,612,22,starColor2,0.35);
+  drawStar(ctx,756,526,36,starColor2,-0.15);
+  drawStar(ctx,822,1132,44,starColor2,0.18);
+
+  drawBurst(ctx,46,298,32,0.12);
+  drawBurst(ctx,140,545,30,0.28);
+  drawBurst(ctx,36,756,34,0.08);
+  drawBurst(ctx,788,200,36,0.2);
+  drawBurst(ctx,702,1152,36,0.15);
+}
+
 function makeFrame(i){
   const c=document.createElement('canvas');c.width=900;c.height=1200;
   const ctx=c.getContext('2d'),w=900,h=1200;
   if(i===1){
-    // 1. 藍色底框與中間透明照片視窗
+    // 款式 1：經典榮譽藍金（閩南語闖關 榮譽證書）
+    ctx.fillStyle="#5D9CEC";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(104,126,724,570);
+    drawBow(ctx,812,388,0.14,"#1B477D");
+    drawSpeechBubble(ctx,138,124,-0.24,"#FFD93D","#1B477D","讚啦！","#FF6B9D");
+    drawSteppedPlaque(ctx,"#1B477D","#FFD93D","#FF85A2","榮譽證書","閩南語闖關","過關成功！","#1B477D");
+    drawRosetteMedal(ctx,148,1016,-0.12,"#FFD93D","#FF85A2","#1B477D","PASS");
+    drawFrameDecorations(ctx,"#FEF58E","#F5B1EE");
+  }
+  if(i===2){
+    // 款式 2：活力珊瑚粉（台語小高手 榮譽證書）
+    ctx.fillStyle="#F08A9D";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(104,126,724,570);
+    drawBow(ctx,812,388,0.14,"#3B265E");
+    drawSpeechBubble(ctx,138,124,-0.24,"#FEF58E","#3B265E","真厲害！","#3B265E");
+    drawSteppedPlaque(ctx,"#3B265E","#FEF58E","#FEF58E","榮譽證書","台語小高手","闖關過關！","#3B265E");
+    drawTrophy(ctx,148,1022,-0.1,"#FFD93D","#3B265E","#FEF58E","100");
+    drawFrameDecorations(ctx,"#FEF58E","#A8E6CF");
+  }
+  if(i===3){
+    // 款式 3：清新薄荷綠（閩南語達人 榮譽證書）
+    ctx.fillStyle="#5CC5A7";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(104,126,724,570);
+    drawBow(ctx,812,388,0.14,"#165B4B");
+    drawSpeechBubble(ctx,138,124,-0.24,"#FEF58E","#165B4B","金敖喔！","#E86A92");
+    drawSteppedPlaque(ctx,"#165B4B","#FEF58E","#E86A92","榮譽證書","閩南語達人","全數通關！","#165B4B");
+    drawRosetteMedal(ctx,148,1016,-0.12,"#FEF58E","#165B4B","#165B4B","讚");
+    drawFrameDecorations(ctx,"#FEF58E","#F5B1EE");
+  }
+  if(i===4){
+    // 款式 4：薰衣草紫（閩南語闖關 榮獲滿分）
+    ctx.fillStyle="#8E7CC3";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(104,126,724,570);
+    drawBow(ctx,812,388,0.14,"#2E1E5B");
+    drawSpeechBubble(ctx,138,124,-0.24,"#FFD93D","#2E1E5B","滿分！","#2E1E5B");
+    drawSteppedPlaque(ctx,"#2E1E5B","#FFD93D","#F5B1EE","榮譽證書","閩南語闖關","榮獲滿分！","#2E1E5B");
+    drawCrownSeal(ctx,148,1030,-0.12,"#F5B1EE","#FFD93D","#2E1E5B","100");
+    drawFrameDecorations(ctx,"#FEF58E","#F5B1EE");
+  }
+  if(i===5){
+    // 款式 5：有趣通關風格 1 — 水啦漫畫風
+    ctx.fillStyle="#38BDF8";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(96,120,708,580);
+    ctx.strokeStyle="#FACC15";ctx.lineWidth=12;ctx.strokeRect(96,120,708,580);
+    ctx.strokeStyle="#0F172A";ctx.lineWidth=5;ctx.strokeRect(86,110,728,600);
+    drawSpeechBubble(ctx,148,118,-0.22,"#FACC15","#0F172A","水啦！","#EF4444");
+    // 漫畫爆炸框
+    ctx.save();ctx.translate(450,930);
+    ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#0F172A";ctx.lineWidth=8;
+    ctx.beginPath();ctx.roundRect(-360,-185,720,370,28);ctx.fill();ctx.stroke();
+    ctx.strokeStyle="#FACC15";ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(-344,-169,688,338,20);ctx.stroke();
+    ctx.restore();
+    drawMarkerText(ctx,"台語講甲嚇嚇叫！",450,835,"900 72px 'DFKai-SB','BiauKai','PingFang TC',sans-serif","#0F172A");
+    drawMarkerText(ctx,"★ 通關成功 ★",450,948,"900 78px 'PingFang TC','Microsoft JhengHei',sans-serif","#EF4444");
+    ctx.fillStyle="#0284C7";ctx.font="bold 32px 'Comic Sans MS','PingFang TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(getTodayDateStr(),450,1045);
+    drawRosetteMedal(ctx,148,1016,-0.15,"#FACC15","#EF4444","#0F172A","讚");
+    drawStar(ctx,782,676,68,"#FACC15",0.2);drawStar(ctx,762,510,32,"#F472B6",-0.15);
+    drawBurst(ctx,50,310,28,0.1);drawBurst(ctx,845,250,28,0.2);
+  }
+  if(i===6){
+    // 款式 6：有趣通關風格 2 — 遊戲大魔王 KO
+    ctx.fillStyle="#5B21B6";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(92,136,716,568);
+    ctx.strokeStyle="#F472B6";ctx.lineWidth=10;ctx.strokeRect(92,136,716,568);
+    // 頂部遊戲通關橫幅
+    ctx.fillStyle="#1E1B4B";ctx.beginPath();ctx.roundRect(120,34,660,72,20);ctx.fill();
+    ctx.strokeStyle="#34D399";ctx.lineWidth=5;ctx.stroke();
+    ctx.fillStyle="#34D399";ctx.font="900 38px monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("STAGE CLEAR! ♥♥♥",w/2,71);
+    // 下方遊戲結算卡
+    ctx.fillStyle="#1E1B4B";ctx.beginPath();ctx.roundRect(80,746,740,394,24);ctx.fill();
+    ctx.strokeStyle="#FACC15";ctx.lineWidth=7;ctx.stroke();
+    drawMarkerText(ctx,"閩語大魔王・KO！",w/2,844,"900 68px 'PingFang TC','Microsoft JhengHei',sans-serif","#FACC15");
+    ctx.fillStyle="#F472B6";ctx.font="900 50px 'PingFang TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("恭喜過關 +1000分",w/2,950);
+    ctx.fillStyle="#34D399";ctx.font="bold 32px monospace";
+    ctx.fillText("DATE: "+getTodayDateStr(),w/2,1054);
+    drawStar(ctx,140,1048,30,"#FACC15",-0.2);drawStar(ctx,760,1048,30,"#F472B6",0.2);
+    drawBurst(ctx,52,260,26,0.1);drawBurst(ctx,846,440,26,0.2);
+  }
+  if(i===7){
+    // 款式 7：有趣通關風格 3 — 拍立得台語讚
+    ctx.fillStyle="#FFF9EC";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(72,88,756,740);
+    ctx.strokeStyle="#E6B85C";ctx.lineWidth=6;ctx.strokeRect(72,88,756,740);
+    ctx.save();ctx.translate(104,96);ctx.rotate(-0.45);ctx.fillStyle="rgba(255,133,162,0.85)";ctx.fillRect(-68,-22,136,44);ctx.restore();
+    ctx.save();ctx.translate(796,96);ctx.rotate(0.45);ctx.fillStyle="rgba(92,197,167,0.85)";ctx.fillRect(-68,-22,136,44);ctx.restore();
+    drawMarkerText(ctx,"「台灣話・真趣味！」",w/2,922,"900 64px 'DFKai-SB','BiauKai','PingFang TC',sans-serif","#4A3525");
+    ctx.fillStyle="#C86D51";ctx.font="900 40px 'PingFang TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("蓋章認證：有夠敖！",w/2,1018);
+    ctx.fillStyle="#8B6F56";ctx.font="bold 30px 'Comic Sans MS','PingFang TC',sans-serif";
+    ctx.fillText(getTodayDateStr(),w/2,1098);
+    drawStar(ctx,135,1095,24,"#F4A261",-0.2);drawStar(ctx,765,1095,24,"#5CC5A7",0.2);
+  }
+  if(i===8){
+    // 款式 8：有趣通關風格 4 — 星空小明星
+    ctx.fillStyle="#1D2B53";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(94,116,712,600);
+    ctx.strokeStyle="#FFD93D";ctx.lineWidth=6;ctx.strokeRect(94,116,712,600);
+    [[64,190,22],[838,160,26],[54,480,18],[846,560,20],[140,1040,38],[760,1040,38]].forEach(([sx,sy,sr],idx)=>{
+      drawStar(ctx,sx,sy,sr,idx%2===0?"#FFD93D":"#7CE8FF",idx*0.3);
+    });
+    drawBurst(ctx,110,60,24,0.1);drawBurst(ctx,790,60,24,0.2);drawBurst(ctx,70,790,26,0.15);drawBurst(ctx,830,790,26,0.25);
+    ctx.fillStyle="#293B72";ctx.beginPath();ctx.roundRect(110,774,680,350,24);ctx.fill();
+    ctx.strokeStyle="#7CE8FF";ctx.lineWidth=4;ctx.stroke();
+    drawMarkerText(ctx,"★ 閩語小明星 ★",w/2,866,"900 72px 'DFKai-SB','BiauKai','PingFang TC',sans-serif","#FFD93D");
+    ctx.fillStyle="#FFFFFF";ctx.font="bold 44px 'PingFang TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("過關啦！金光閃閃",w/2,968);
+    ctx.fillStyle="#7CE8FF";ctx.font="bold 32px 'Comic Sans MS','PingFang TC',sans-serif";
+    ctx.fillText(getTodayDateStr(),w/2,1054);
+  }
+  if(i===9){
+    // 款式 9（原始經典）：土庫 六十八 週年紀念
     ctx.fillStyle="#608CC9";ctx.fillRect(0,0,w,h);
     ctx.clearRect(104,126,724,570);
 
-    // 2. 右側深藍蝴蝶結
-    ctx.save();ctx.translate(812,388);ctx.rotate(0.14);
-    ctx.fillStyle="#1B477D";ctx.strokeStyle="#FFFFFF";ctx.lineWidth=2.5;
-    // 左/右耳
-    [[-1,-1],[1,1]].forEach(([sx,sy])=>{
-      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(sx*62,-56,sx*78,-8);ctx.quadraticCurveTo(sx*72,42,0,10);ctx.closePath();ctx.fill();ctx.stroke();
-    });
-    // 緞帶下擺
-    ctx.beginPath();ctx.moveTo(-10,12);ctx.quadraticCurveTo(-48,72,-56,125);ctx.lineTo(-28,110);ctx.quadraticCurveTo(-18,62,-2,16);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(10,12);ctx.quadraticCurveTo(44,72,54,125);ctx.lineTo(26,110);ctx.quadraticCurveTo(16,62,2,16);ctx.closePath();ctx.fill();ctx.stroke();
-    // 中心結
-    ctx.beginPath();ctx.ellipse(0,4,15,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.restore();
+    drawBow(ctx,812,388,0.14,"#1B477D");
+    drawSpeechBubble(ctx,138,124,-0.24,"#FFD93D","#1B477D","","");
+    drawSteppedPlaque(ctx,"#1B477D","#E6C23D","#F5B1EE","土 庫","六十八","週年紀念","#1B477D");
 
-    // 3. 左上角對話框
-    ctx.save();ctx.translate(138,124);ctx.rotate(-0.24);
-    ctx.fillStyle="#1B477D";
-    ctx.beginPath();ctx.moveTo(-110,-28);ctx.lineTo(-108,-68);ctx.lineTo(-72,-44);ctx.lineTo(-56,-76);ctx.lineTo(-34,-46);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#FFFFFF";ctx.strokeStyle="#FFD93D";ctx.lineWidth=10;ctx.lineJoin="round";
-    ctx.beginPath();ctx.ellipse(0,0,126,72,0,0.42,Math.PI*2+0.12);ctx.lineTo(66,118);ctx.closePath();
-    ctx.fill();ctx.stroke();
-    ctx.restore();
-
-    // 4. 下方階梯狀白底標語牌（土庫 / 六十八 週年紀念）
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(136,686);ctx.lineTo(482,696);ctx.lineTo(482,838);ctx.lineTo(852,816);
-    ctx.lineTo(814,1134);ctx.lineTo(314,1134);ctx.lineTo(314,868);ctx.lineTo(136,862);ctx.closePath();
-    ctx.fillStyle="#FFFFFF";ctx.fill();
-    ctx.lineJoin="round";ctx.strokeStyle="#1B477D";ctx.lineWidth=8;ctx.stroke();
-    ctx.strokeStyle="#E6C23D";ctx.lineWidth=4;ctx.stroke();
-    ctx.restore();
-
-    const now=new Date();
-    const dateStr=now.getFullYear()+"."+String(now.getMonth()+1).padStart(2,"0")+"."+String(now.getDate()).padStart(2,"0");
-    ctx.save();ctx.font="bold 32px 'Comic Sans MS','PingFang TC',sans-serif";ctx.fillStyle="#F5B1EE";ctx.textAlign="center";
-    ctx.fillText(dateStr,654,804);ctx.restore();
-
-    drawMarkerText(ctx,"土 庫",309,782,"900 108px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif","#1B477D");
-    drawMarkerText(ctx,"六十八",576,940,"900 104px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif","#1B477D");
-    ctx.save();ctx.strokeStyle="#1B477D";ctx.lineWidth=7;ctx.lineCap="round";
-    ctx.beginPath();ctx.moveTo(366,994);ctx.quadraticCurveTo(576,986,790,994);ctx.stroke();ctx.restore();
-    drawMarkerText(ctx,"週年紀念",568,1072,"900 92px 'DFKai-SB','BiauKai','PingFang TC','Microsoft JhengHei',sans-serif","#1B477D");
-
-    // 5. 左下角 68 生日蛋糕
+    // 左下角 68 生日蛋糕
     ctx.save();ctx.translate(148,1022);ctx.rotate(-0.12);
-    // 粉色蛋糕體
     ctx.fillStyle="#F5B1EE";
     ctx.beginPath();ctx.moveTo(-102,-22);ctx.lineTo(102,-22);ctx.lineTo(86,88);ctx.quadraticCurveTo(84,104,68,106);ctx.quadraticCurveTo(0,114,-68,106);ctx.quadraticCurveTo(-84,104,-86,88);ctx.closePath();ctx.fill();
-    // 蛋糕數字 68
     ctx.fillStyle="#4D78BC";ctx.font="900 80px 'Arial Rounded MT Bold','PingFang TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText("68",0,56);
-    // 白色奶油波浪頂層
     ctx.fillStyle="#FFFFFF";
     ctx.beginPath();ctx.arc(-84,-18,28,0,Math.PI*2);ctx.arc(-42,-26,32,0,Math.PI*2);ctx.arc(0,-28,34,0,Math.PI*2);ctx.arc(42,-26,32,0,Math.PI*2);ctx.arc(84,-18,28,0,Math.PI*2);
     ctx.ellipse(0,-42,102,42,0,0,Math.PI*2);ctx.fill();
-    // 黃色小燭火/裝飾點
     [[-64,-34],[-34,-54],[0,-18],[36,-54],[66,-34]].forEach(([dx,dy])=>{
       ctx.fillStyle="#FFD93D";ctx.beginPath();ctx.moveTo(dx,dy-16);ctx.quadraticCurveTo(dx+14,dy+4,dx,dy+12);ctx.quadraticCurveTo(dx-14,dy+4,dx,dy-16);ctx.fill();
     });
-    // 中央深藍蠟燭與粉紅火焰
     ctx.fillStyle="#1B477D";ctx.beginPath();ctx.roundRect(-8,-102,16,56,6);ctx.fill();
     ctx.fillStyle="#F5B1EE";ctx.beginPath();ctx.moveTo(0,-152);ctx.quadraticCurveTo(20,-124,0,-106);ctx.quadraticCurveTo(-20,-124,0,-152);ctx.fill();
     ctx.restore();
 
-    // 6. 星星與星芒點綴
-    drawStar(ctx,108,425,30,"#FEF58E",0.25);
-    drawStar(ctx,852,278,15,"#FEF58E",-0.2);
-    drawStar(ctx,782,676,78,"#FEF58E",0.22);
-
-    drawStar(ctx,286,132,18,"#F5B1EE",-0.2);
-    drawStar(ctx,52,612,22,"#F5B1EE",0.35);
-    drawStar(ctx,756,526,36,"#F5B1EE",-0.15);
-    drawStar(ctx,822,1132,44,"#F5B1EE",0.18);
-
-    drawBurst(ctx,46,298,32,0.12);
-    drawBurst(ctx,140,545,30,0.28);
-    drawBurst(ctx,36,756,34,0.08);
-    drawBurst(ctx,788,200,36,0.2);
-    drawBurst(ctx,702,1152,36,0.15);
+    drawFrameDecorations(ctx,"#FEF58E","#F5B1EE");
   }
-  if(i===2){ctx.fillStyle="#181818";ctx.fillRect(0,0,75,h);ctx.fillRect(w-75,0,75,h);ctx.fillRect(0,0,w,40);ctx.fillRect(0,h-90,w,90);ctx.fillStyle="#f5f5f5";for(let y=30;y<h-30;y+=65){ctx.fillRect(20,y,35,42);ctx.fillRect(w-55,y,35,42);}ctx.fillStyle="#ff9f43";ctx.font="bold 30px monospace";ctx.textAlign="center";ctx.fillText("KODAK PORTRA 400 • SCENE 02",w/2,h-35);}
-  if(i===3){ctx.strokeStyle="#ff85a2";ctx.lineWidth=55;ctx.strokeRect(27,27,w-54,h-54);ctx.fillStyle="#ff85a2";ctx.fillRect(0,h-130,w,130);ctx.fillStyle="#fff";ctx.font="bold 42px sans-serif";ctx.textAlign="center";ctx.fillText("♥ SWEET MOMENT ♥",w/2,h-50);}
-  if(i===4){ctx.strokeStyle="#d4af37";ctx.lineWidth=35;ctx.strokeRect(17,17,w-34,h-34);ctx.fillStyle="rgba(20,20,20,0.85)";ctx.fillRect(180,h-110,w-360,70);ctx.strokeStyle="#d4af37";ctx.lineWidth=3;ctx.strokeRect(180,h-110,w-360,70);ctx.fillStyle="#f3e5ab";ctx.font="bold 32px serif";ctx.textAlign="center";ctx.fillText("VIP GUEST",w/2,h-64);}
-  if(i===5){ctx.strokeStyle="#00f2fe";ctx.lineWidth=24;ctx.strokeRect(25,25,w-50,h-50);ctx.strokeStyle="#ff007f";ctx.lineWidth=10;ctx.strokeRect(48,48,w-96,h-96);ctx.fillStyle="#00f2fe";ctx.font="bold 38px monospace";ctx.textAlign="left";ctx.fillText("REC ● [HD]",75,105);ctx.textAlign="right";ctx.fillStyle="#ff007f";ctx.fillText("PARTY NIGHT",w-75,h-75);}
-  if(i===6){ctx.fillStyle="#a8e6cf";ctx.fillRect(0,0,w,45);ctx.fillRect(0,0,45,h);ctx.fillRect(w-45,0,45,h);ctx.fillRect(0,h-150,w,150);ctx.fillStyle="#2d6a4f";ctx.font="bold 40px sans-serif";ctx.textAlign="center";ctx.fillText("🌿 GOOD VIBES ONLY 🌿",w/2,h-65);}
-  if(i===7){ctx.strokeStyle="rgba(255,255,255,0.9)";ctx.lineWidth=10;const L=110,P=55;ctx.beginPath();ctx.moveTo(P,P+L);ctx.lineTo(P,P);ctx.lineTo(P+L,P);ctx.stroke();ctx.beginPath();ctx.moveTo(w-P-L,P);ctx.lineTo(w-P,P);ctx.lineTo(w-P,P+L);ctx.stroke();ctx.beginPath();ctx.moveTo(P,h-P-L);ctx.lineTo(P,h-P);ctx.lineTo(P+L,h-P);ctx.stroke();ctx.beginPath();ctx.moveTo(w-P-L,h-P);ctx.lineTo(w-P,h-P);ctx.lineTo(w-P,h-P-L);ctx.stroke();ctx.strokeRect(w/2-60,h/2-60,120,120);ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("ISO 800 1/125s F1.8",w/2,h-65);}
-  if(i===8){ctx.strokeStyle="#e63946";ctx.lineWidth=30;ctx.strokeRect(15,15,w-30,h-30);ctx.fillStyle="#e63946";ctx.font="900 115px serif";ctx.textAlign="center";ctx.fillText("VOGUE",w/2,145);ctx.fillStyle="#fff";ctx.font="bold 36px sans-serif";ctx.textAlign="left";ctx.fillText("★ 年度最佳主角",65,h-120);}
+  if(i===10){
+    // 款式 10：金榜紅頒獎台
+    ctx.fillStyle="#C93B4B";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(92,138,716,568);
+    ctx.strokeStyle="#FFD93D";ctx.lineWidth=10;ctx.strokeRect(92,138,716,568);
+    ctx.strokeStyle="#FFF5CC";ctx.lineWidth=3;ctx.strokeRect(78,124,744,596);
+    ctx.fillStyle="#8B1E2B";ctx.beginPath();ctx.roundRect(140,34,620,72,36);ctx.fill();
+    ctx.strokeStyle="#FFD93D";ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle="#FFD93D";ctx.font="900 38px 'PingFang TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("🏆 閩語闖關頒獎台 🏆",w/2,71);
+    ctx.fillStyle="#FFFDF5";ctx.beginPath();ctx.roundRect(78,748,744,392,26);ctx.fill();
+    ctx.strokeStyle="#FFD93D";ctx.lineWidth=8;ctx.stroke();
+    ctx.strokeStyle="#C93B4B";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(96,766,708,356,18);ctx.stroke();
+    drawMarkerText(ctx,"榮譽金榜・過關大吉",w/2,848,"900 66px 'DFKai-SB','BiauKai','PingFang TC',sans-serif","#8B1E2B");
+    drawMarkerText(ctx,"閩南語闖關榮譽證書",w/2,955,"900 54px 'DFKai-SB','BiauKai','PingFang TC',sans-serif","#C93B4B");
+    ctx.fillStyle="#B8860B";ctx.font="bold 32px 'Comic Sans MS','PingFang TC',sans-serif";ctx.fillText(getTodayDateStr(),w/2,1058);
+    drawStar(ctx,148,1052,32,"#FFD93D",-0.2);drawStar(ctx,752,1052,32,"#FFD93D",0.2);
+    drawBurst(ctx,58,230,28,0.1);drawBurst(ctx,842,460,28,0.2);
+  }
+  if(i===11){
+    // 款式 11：陽光向日葵活力框
+    ctx.fillStyle="#F6C945";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(104,126,724,570);
+    drawBow(ctx,812,388,0.14,"#2C5E9E");
+    drawSpeechBubble(ctx,138,124,-0.24,"#4D88D6","#2C5E9E","有夠讚！","#2C5E9E");
+    drawSteppedPlaque(ctx,"#2C5E9E","#4D88D6","#2C5E9E","榮譽證書","台語大冒險","快樂過關！","#2C5E9E");
+    drawTrophy(ctx,148,1022,-0.1,"#FF85A2","#2C5E9E","#FEF58E","PASS");
+    drawFrameDecorations(ctx,"#FFFFFF","#FF85A2");
+  }
+  if(i===12){ctx.fillStyle="#181818";ctx.fillRect(0,0,75,h);ctx.fillRect(w-75,0,75,h);ctx.fillRect(0,0,w,40);ctx.fillRect(0,h-90,w,90);ctx.fillStyle="#f5f5f5";for(let y=30;y<h-30;y+=65){ctx.fillRect(20,y,35,42);ctx.fillRect(w-55,y,35,42);}ctx.fillStyle="#ff9f43";ctx.font="bold 30px monospace";ctx.textAlign="center";ctx.fillText("KODAK PORTRA 400 • SCENE 02",w/2,h-35);}
+  if(i===13){ctx.strokeStyle="#ff85a2";ctx.lineWidth=55;ctx.strokeRect(27,27,w-54,h-54);ctx.fillStyle="#ff85a2";ctx.fillRect(0,h-130,w,130);ctx.fillStyle="#fff";ctx.font="bold 42px sans-serif";ctx.textAlign="center";ctx.fillText("♥ SWEET MOMENT ♥",w/2,h-50);}
+  if(i===14){ctx.strokeStyle="#d4af37";ctx.lineWidth=35;ctx.strokeRect(17,17,w-34,h-34);ctx.fillStyle="rgba(20,20,20,0.85)";ctx.fillRect(180,h-110,w-360,70);ctx.strokeStyle="#d4af37";ctx.lineWidth=3;ctx.strokeRect(180,h-110,w-360,70);ctx.fillStyle="#f3e5ab";ctx.font="bold 32px serif";ctx.textAlign="center";ctx.fillText("VIP GUEST",w/2,h-64);}
+  if(i===15){ctx.strokeStyle="#00f2fe";ctx.lineWidth=24;ctx.strokeRect(25,25,w-50,h-50);ctx.strokeStyle="#ff007f";ctx.lineWidth=10;ctx.strokeRect(48,48,w-96,h-96);ctx.fillStyle="#00f2fe";ctx.font="bold 38px monospace";ctx.textAlign="left";ctx.fillText("REC ● [HD]",75,105);ctx.textAlign="right";ctx.fillStyle="#ff007f";ctx.fillText("PARTY NIGHT",w-75,h-75);}
+  if(i===16){ctx.fillStyle="#a8e6cf";ctx.fillRect(0,0,w,45);ctx.fillRect(0,0,45,h);ctx.fillRect(w-45,0,45,h);ctx.fillRect(0,h-150,w,150);ctx.fillStyle="#2d6a4f";ctx.font="bold 40px sans-serif";ctx.textAlign="center";ctx.fillText("🌿 GOOD VIBES ONLY 🌿",w/2,h-65);}
   return c.toDataURL('image/png');
 }
 
-function addBtn(name,url,custom){
-  const btn=document.createElement('div');btn.className='frame-btn';btn.title=name;
-  const img=document.createElement('img');img.src=url;btn.appendChild(img);
-  btn.onclick=()=>{document.querySelectorAll('.frame-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');frameOverlay.src=url;};
-  if(custom){document.querySelector('.upload-btn').insertAdjacentElement('afterend',btn);btn.click();return btn;}
-  selectorContainer.appendChild(btn);return btn;
+let lastRenderedDate=getTodayDateStr(),activeBuiltInIndex=1,selectedFrameId="f1",currentPage=1;
+const PAGE_SIZE=4;
+const frameList=[];
+
+function selectFrameItem(item){
+  selectedFrameId=item.id;
+  activeBuiltInIndex=item.builtInIdx||0;
+  frameOverlay.src=item.url;
+  document.getElementById('selectedLabel').innerText="目前選擇："+item.name;
+  renderFramePage();
+}
+
+function renderFramePage(){
+  const totalPages=Math.max(1,Math.ceil(frameList.length/PAGE_SIZE));
+  if(currentPage>totalPages)currentPage=totalPages;
+  if(currentPage<1)currentPage=1;
+  const start=(currentPage-1)*PAGE_SIZE;
+  const pageItems=frameList.slice(start,start+PAGE_SIZE);
+  selectorContainer.innerHTML="";
+  pageItems.forEach(item=>{
+    const btn=document.createElement('div');
+    btn.className='frame-card'+(item.id===selectedFrameId?' active':'');
+    btn.title=item.name;
+    const img=document.createElement('img');img.src=item.url;btn.appendChild(img);
+    const lbl=document.createElement('div');lbl.className='card-label';lbl.innerText=item.name;btn.appendChild(lbl);
+    btn.onclick=()=>selectFrameItem(item);
+    selectorContainer.appendChild(btn);
+  });
+  document.getElementById('pageIndicator').innerText=`第 ${currentPage} / ${totalPages} 頁`;
+  document.getElementById('prevPageBtn').disabled=(currentPage<=1);
+  document.getElementById('nextPageBtn').disabled=(currentPage>=totalPages);
+}
+
+function changePage(delta){
+  currentPage+=delta;
+  renderFramePage();
+}
+
+function syncFrameDates(force=false){
+  const today=getTodayDateStr();
+  if(!force&&today===lastRenderedDate)return;
+  lastRenderedDate=today;
+  frameList.forEach(item=>{
+    if(item.builtInIdx){
+      item.url=makeFrame(item.builtInIdx);
+      if(item.id===selectedFrameId)frameOverlay.src=item.url;
+    }
+  });
+  renderFramePage();
 }
 
 function handleCustomFrames(e){
   const files=e.target.files;if(!files||!files.length)return;
-  Array.from(files).forEach(f=>{const r=new FileReader();r.onload=(ev)=>{addBtn(f.name,ev.target.result,true);statusText.innerText="✅ 已套用："+f.name;};r.readAsDataURL(f);});
+  Array.from(files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=(ev)=>{
+      const item={id:"c_"+Date.now()+"_"+Math.random(),name:f.name,url:ev.target.result,builtInIdx:0};
+      frameList.push(item);
+      currentPage=Math.ceil(frameList.length/PAGE_SIZE);
+      selectFrameItem(item);
+    };
+    r.readAsDataURL(f);
+  });
   e.target.value="";
 }
 
-for(let i=1;i<=8;i++){const u=makeFrame(i),b=addBtn("樣式 "+i,u,false);if(i===1){b.classList.add('active');frameOverlay.src=u;}}
+const frameNames=["榮譽證書・藍金","榮譽證書・珊瑚粉","榮譽證書・薄荷綠","榮譽證書・薰衣草","通關・水啦漫畫風","通關・大魔王KO","通關・拍立得台語讚","通關・星空小明星","土庫 68 週年紀念","頒獎台・金榜紅","陽光黃・活力通關","底片膠捲","甜美粉框","VIP 金框","派對霓虹","清新綠框"];
+for(let i=1;i<=16;i++){
+  frameList.push({id:"f"+i,name:frameNames[i-1]||("樣式 "+i),url:makeFrame(i),builtInIdx:i});
+}
+frameOverlay.src=frameList[0].url;
+renderFramePage();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFrameDates();});
+setInterval(syncFrameDates,30000);
+
+function fitBoothBox(){
+  const wrap=document.querySelector('.booth-wrapper'),box=document.querySelector('.booth-container');
+  if(!wrap||!box)return;
+  const cs=getComputedStyle(wrap);
+  const availW=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const availH=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(availW<=0||availH<=0)return;
+  let w=availW,h=w*4/3;
+  if(h>availH){h=availH;w=h*3/4;}
+  box.style.width=Math.floor(w)+"px";
+  box.style.height=Math.floor(h)+"px";
+}
+
+const boothWrapEl=document.querySelector('.booth-wrapper');
+if(window.ResizeObserver&&boothWrapEl){new ResizeObserver(fitBoothBox).observe(boothWrapEl);}
+window.addEventListener('resize',fitBoothBox);
+window.addEventListener('orientationchange',()=>setTimeout(fitBoothBox,120));
+
+function enterCameraMode(){
+  syncFrameDates();
+  document.body.classList.add('booth-active');
+  document.getElementById('selectScreen').style.display='none';
+  document.getElementById('boothScreen').style.display='flex';
+  resetBooth();
+  requestAnimationFrame(fitBoothBox);
+  if(!video.srcObject)initCamera();
+}
+
+function backToSelect(){
+  resetBooth();
+  document.body.classList.remove('booth-active');
+  document.getElementById('boothScreen').style.display='none';
+  document.getElementById('selectScreen').style.display='flex';
+}
 
 async function initCamera(){
   statusText.innerText="⏳ 正在請求相機權限...";
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){statusText.innerText="❌ 無法存取相機（請用手機/平板加密網頁開啟）";return;}
   try{
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
-    video.srcObject=s;await video.play();camOverlay.style.display="none";statusText.innerText="請選擇或上傳外框並按下拍照";
+    video.srcObject=s;await video.play();camOverlay.style.display="none";statusText.innerText="✨ 站上頒獎台，準備好就按下拍照！";
   }catch(err){statusText.innerText="❌ 找不到鏡頭或權限被拒（"+err.name+"）";}
 }
 
@@ -223,6 +602,7 @@ function startCountdown(){
 }
 
 function takePhoto(){
+  syncFrameDates();
   const w=900,h=1200;canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
   if(video.srcObject){
     ctx.save();ctx.translate(w,0);ctx.scale(-1,1);
@@ -236,7 +616,7 @@ function takePhoto(){
   }
   ctx.drawImage(frameOverlay,0,0,w,h);
   const d=canvas.toDataURL('image/jpeg',0.9);resultImage.src=d;resultImage.style.display='block';
-  document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';document.getElementById('downloadBtn').style.display='inline-block';selectorContainer.style.visibility='hidden';
+  document.getElementById('snapBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';document.getElementById('downloadBtn').style.display='inline-block';
   uploadToCloud(d);
   backupToDrive(d);
 }
@@ -269,7 +649,7 @@ function backupToDrive(b64){
 async function uploadToCloud(b64){
   statusText.innerText="⏳ 正在產生專屬 QR Code，請稍候...";
   const fd=new FormData();fd.append("file",b64);fd.append("upload_preset",UPLOAD_PRESET);
-  const p=location.protocol+"//";
+  const p="https://";
   const api=[p+"api","cloudinary","com"].join(".")+"/v1_1/"+CLOUD_NAME+"/image/upload";
   try{
     const res=await fetch(api,{method:"POST",body:fd});const data=await res.json();
@@ -289,9 +669,8 @@ function closeQrModal(){document.getElementById('qrModal').style.display='none';
 function resetBooth(){
   resultImage.style.display='none';document.getElementById('snapBtn').style.display='inline-block';document.getElementById('snapBtn').disabled=false;
   document.getElementById('retakeBtn').style.display='none';document.getElementById('downloadBtn').style.display='none';document.getElementById('qrBtn').style.display='none';
-  selectorContainer.style.visibility='visible';statusText.innerText="請選擇或上傳外框並按下拍照";
+  statusText.innerText=video.srcObject?"✨ 站上頒獎台，準備好就按下拍照！":"請點擊畫面中央啟動相機";
 }
-initCamera();
 </script>
 </body>
 </html>
