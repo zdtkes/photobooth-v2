@@ -583,7 +583,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
     this.moveTo(x+rad,y);this.arcTo(x+w,y,x+w,y+h,rad);this.arcTo(x+w,y+h,x,y+h,rad);this.arcTo(x,y+h,x,y,rad);this.arcTo(x,y,x+w,y,rad);this.closePath();return this;
   };
 }
-const GAS_URL="https://script.google.com/macros/s/AKfycbwwZKrww7wb4EbatNkVG7rTDvBricxnTVbxyhODnj68-rX1s3Kq-NvW-cM6N7-UeEjHBA/exec";
+const GAS_URL="https://script.google.com/macros/s/AKfycbwP1d9dH6PYuefABro46AVEUHFHQZA4f8djSS5k-zxpnpRETjNe0D407bNWYscIY2Q-Fw/exec";
 const video=document.getElementById('video'),canvas=document.getElementById('canvas'),frameOverlay=document.getElementById('frameOverlay'),resultImage=document.getElementById('resultImage'),countdownEl=document.getElementById('countdown'),statusText=document.getElementById('statusText'),selectorContainer=document.getElementById('frameSelector'),camOverlay=document.getElementById('startCamOverlay');
 
 function drawStar(ctx,cx,cy,r,color,rot=0){
@@ -3691,10 +3691,13 @@ function backupToDrive(b64){
   if(!GAS_URL)return;
   fetch(GAS_URL,{
     method:"POST",
-    mode:"no-cors",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({image:b64,filename:getPhotoFilename()})
-  }).catch(()=>{});
+    body:JSON.stringify({action:"uploadPhoto",image:b64,filename:getPhotoFilename()})
+  }).then(r=>r.json()).then(d=>{
+    if(!d||!d.ok)console.warn("Drive upload failed:",d);
+  }).catch(err=>{
+    console.warn("Drive upload error:",err);
+  });
 }
 
 function createQrImgElement(dataStr,size=200){
