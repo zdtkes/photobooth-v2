@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<title>🎄 聖誕時光機</title>
+<title>🏆 母語日闖關活動</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous" defer></script>
@@ -22,8 +22,9 @@ h1{margin:2px 0;font-size:clamp(18px,3.2vw,26px);letter-spacing:2px;color:#ffd93
 .frame-grid{flex:1;width:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:4px 2px 6px;align-content:start}
 .frame-grid.mobile-carousel{display:flex;flex-direction:row;align-items:center;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px 12vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .frame-grid.mobile-carousel::-webkit-scrollbar{display:none}
-.frame-grid.mobile-carousel .frame-card{flex:0 0 var(--mobile-card-w,72vw);scroll-snap-align:center;border-width:2.5px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.frame-grid.mobile-carousel .frame-card .card-label{font-size:14px;padding:8px 8px}
+.frame-grid.mobile-carousel .frame-card{flex:0 0 var(--mobile-card-w,72vw);max-height:100%;display:flex;flex-direction:column;scroll-snap-align:center;border-width:2.5px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.frame-grid.mobile-carousel .frame-card img{flex:1 1 auto;min-height:0;width:100%;object-fit:contain}
+.frame-grid.mobile-carousel .frame-card .card-label{flex-shrink:0;font-size:14px;padding:8px 8px}
 .frame-grid.mobile-carousel .frame-card.active::after{font-size:12px;padding:3px 9px;top:8px;right:8px}
 @media(max-width:639px) and (orientation:portrait){
   #selectScreen{padding:2px 8px 4px}
@@ -276,8 +277,8 @@ body.landscape-mode .frame-card img,body.landscape-mode .upload-card{aspect-rati
 </head>
 <body>
 <div class="podium-header">
-  <h1>🎄 聖誕時光機 🎄</h1>
-  <div class="sub-badge">✨ 聖誕時光機拍貼區 ✨</div>
+  <h1>🏆 母語日闖關活動 🏆</h1>
+  <div class="sub-badge">✨ 彰化縣花壇國小・校慶暨母語日闖關拍貼區 ✨</div>
 </div>
 
 <!-- 步驟一：先選樣框 -->
@@ -320,14 +321,14 @@ body.landscape-mode .frame-card img,body.landscape-mode .upload-card{aspect-rati
     <button id="syncFramesBtn" class="download-inline-btn" onclick="syncCustomFramesFromCloud(true)">☁️ 同步模板</button>
   </div>
   <div class="select-footer">
-    <div id="selectedLabel">目前選擇：榮譽證書・藍金</div>
-    <button onclick="enterCameraMode()" style="width:100%;max-width:320px;font-size:16px;padding:13px 24px">📷 選好了！進入聖誕時光機拍照 →</button>
+    <div id="selectedLabel">目前選擇：過關證書・校慶晴空藍</div>
+    <button onclick="enterCameraMode()" style="width:100%;max-width:320px;font-size:16px;padding:13px 24px">📷 選好了！進入母語日闖關拍照 →</button>
   </div>
 </div>
 
-<!-- 步驟二：聖誕時光機拍照模式 -->
+<!-- 步驟二：母語日闖關活動拍照模式 -->
 <div id="boothScreen" class="screen">
-  <div class="step-tag">STEP 2｜聖誕時光機・準備留念</div>
+  <div class="step-tag">STEP 2｜母語日闖關活動・準備留念</div>
   <div class="booth-main">
     <div class="booth-wrapper">
       <div class="booth-container">
@@ -468,7 +469,7 @@ body.landscape-mode .frame-card img,body.landscape-mode .upload-card{aspect-rati
   </div>
 </div>
 <div id="remoteScreen" class="screen">
-  <div id="remoteConnBadge" class="remote-badge">⏳ 正在連線至聖誕時光機...</div>
+  <div id="remoteConnBadge" class="remote-badge">⏳ 正在連線至母語日闖關活動...</div>
   <div class="remote-delay-row">
     <button type="button" class="remote-pill active" data-rdelay="0" onclick="setRemoteDelay(0)">跟隨主機</button>
     <button type="button" class="remote-pill" data-rdelay="3" onclick="setRemoteDelay(3)">3秒</button>
@@ -1323,6 +1324,7 @@ function toggleCustomTimePanel(forceState){
   panel.classList.toggle('open',next);
   if(next){const bpWrap=document.querySelector('.bottom-panel');if(bpWrap)bpWrap.scrollTop=0;}
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
 }
 function drawCustomTimestampOnCanvas(ctx,w,h,cfg){
   if(!cfg||!cfg.enabled)return;
@@ -2206,10 +2208,11 @@ function fitSelectGrid(){
   if(isMobileCarousel()){
     grid.style.gridTemplateColumns='';
     grid.style.justifyContent='';
-    const lblH=34;
-    const maxW=grid.clientWidth*0.78;
-    const maxH=(grid.clientHeight-16-lblH)*ratio;
-    const cardW=Math.max(150,Math.floor(Math.min(maxW,maxH)));
+    const lblH=46;
+    const maxW=grid.clientWidth*0.76;
+    const availH=Math.max(96,grid.clientHeight-16-lblH);
+    const maxH=availH*ratio;
+    const cardW=Math.max(96,Math.floor(Math.min(maxW,maxH)));
     grid.style.setProperty('--mobile-card-w',cardW+'px');
     return;
   }
@@ -2280,6 +2283,7 @@ function enterCameraMode(){
   requestHostWakeLock();
   resetBooth();
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
   if(!video.srcObject)initCamera();
   else startPreviewLoop();
 }
@@ -2540,6 +2544,7 @@ function toggleBeautyPanel(forceState){
   panel.classList.toggle('open',next);
   if(next){const bpWrap=document.querySelector('.bottom-panel');if(bpWrap)bpWrap.scrollTop=0;}
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
 }
 
 function toggleSplitCompare(){
@@ -2800,6 +2805,7 @@ function toggleArPanel(forceState){
   panel.classList.toggle('open',next);
   if(next){const bpWrap=document.querySelector('.bottom-panel');if(bpWrap)bpWrap.scrollTop=0;}
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
 }
 
 function initMediaPipeFaceDetection(){
@@ -3388,6 +3394,7 @@ function toggleBgPanel(forceState){
   panel.classList.toggle('open',next);
   if(next){const bpWrap=document.querySelector('.bottom-panel');if(bpWrap)bpWrap.scrollTop=0;}
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
 }
 
 function initSelfieSegmentation(){
@@ -3668,6 +3675,7 @@ async function takePhoto(){
   document.getElementById('snapBtn').style.display='none';document.getElementById('timerGroup').style.display='none';document.getElementById('beautyBtn').style.display='none';document.getElementById('arBtn').style.display='none';document.getElementById('bgBtn').style.display='none';document.getElementById('customTimeBtn').style.display='none';document.getElementById('orientBoothBtn').style.display='none';document.getElementById('remoteBtn').style.display='none';document.getElementById('phoneCamBtn').style.display='none';document.getElementById('mirrorToggleBtn').style.display='none';document.getElementById('switchLocalCamBtn').style.display='none';document.getElementById('retakeBtn').style.display='inline-block';document.getElementById('downloadBtn').style.display='inline-block';
   publishHostAck({status:'done'});
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
   uploadToCloud(d);
   backupToDrive(d);
 }
@@ -3761,6 +3769,7 @@ function resetBooth(){
   statusText.innerText=video.srcObject?(isUsingPhoneCam?"🟢 已連接手機高畫質鏡頭！準備好就按下拍照！":"✨ 準備好就按下拍照！"):"請選擇鏡頭來源以開始拍照";
   publishHostAck({status:'ready'});
   requestAnimationFrame(fitBoothBox);
+  setTimeout(fitBoothBox,120);
 }
 
 /* ===== QR Code 手機遙控快門（MQTT over WebSocket） ===== */
@@ -3888,7 +3897,7 @@ function initRemoteShutterMode(roomId){
       try{
         const data=JSON.parse(msgBuf.toString());
         if(data.status==='ready'){
-          badge.innerText='🟢 已連線至聖誕時光機';
+          badge.innerText='🟢 已連線至母語日闖關活動';
           snapBtn.disabled=false;
           const rBtn=document.getElementById('remoteRetakeBtn');
           if(rBtn){rBtn.style.display='none';rBtn.disabled=false;}
