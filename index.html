@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
@@ -344,7 +344,7 @@ body.landscape-mode .frame-card img,body.landscape-mode .upload-card{aspect-rati
         </div>
         <div id="startCamOverlay">
           <div style="font-size:15px;color:#eee">請選擇鏡頭來源以開始拍照</div>
-          <button class="primary-pink" onclick="initCamera()">💻 啟動電腦內建鏡頭</button>
+          <button class="primary-pink" onclick="initCamera()">📷 啟動本機／平板鏡頭</button>
           <button class="secondary" onclick="openPhoneCamModal()">📹 掃 QR Code 用手機當鏡頭</button>
         </div>
         <div id="countdown">3</div>
@@ -2318,32 +2318,78 @@ async function initCamera(){
     return;
   }
   statusText.innerText="⏳ 正在請求相機權限...";
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){statusText.innerText="❌ 無法存取電腦相機（可點上方改用手機掃碼當鏡頭）";return;}
+  if(!window.isSecureContext&&location.protocol!=='file:'){
+    statusText.innerText="⚠️ iPad／手機需透過 https:// 網址開啟才能啟用相機";
+    camOverlay.style.display="flex";
+    return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    statusText.innerText="❌ 此瀏覽器環境不支援相機存取（請確認使用 https:// 網址並改用 Safari 開啟）";
+    camOverlay.style.display="flex";
+    return;
+  }
+  // 確保 iPadOS Safari 內嵌自動播放屬性正確
+  video.setAttribute('playsinline','');
+  video.setAttribute('webkit-playsinline','');
+  video.setAttribute('autoplay','');
+  video.setAttribute('muted','');
+  video.muted=true;
+  video.playsInline=true;
+
   try{
-    let s=null;
-    try{
-      s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:3840},height:{ideal:2160}},audio:false});
-    }catch(_){
+    if(localCamStream){
+      try{localCamStream.getTracks().forEach(t=>t.stop());}catch(_){}
+      localCamStream=null;
+    }
+    const attempts=[
+      {video:{facingMode:{ideal:"user"},width:{ideal:1920},height:{ideal:1080}},audio:false},
+      {video:{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720}},audio:false},
+      {video:{facingMode:{ideal:"user"}},audio:false},
+      {video:true,audio:false}
+    ];
+    let s=null,lastErr=null;
+    for(const constraints of attempts){
       try{
-        s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1920},height:{ideal:1080}},audio:false});
-      }catch(_2){
-        s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+        s=await navigator.mediaDevices.getUserMedia(constraints);
+        if(s)break;
+      }catch(e){
+        lastErr=e;
+        if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'))throw e;
       }
     }
+    if(!s)throw lastErr||new Error('No camera stream');
     localCamStream=s;
     isUsingPhoneCam=false;
     isVideoMirrored=true;
     syncMirrorToggleBtn();
     document.getElementById('switchLocalCamBtn').style.display='none';
     document.getElementById('mirrorToggleBtn').style.display='none';
-    video.srcObject=s;await video.play();camOverlay.style.display="none";
+    video.srcObject=s;
+    camOverlay.style.display="none";
+    try{
+      await video.play();
+    }catch(playErr){
+      console.warn('video.play() warning:',playErr);
+    }
     const track=s.getVideoTracks&&s.getVideoTracks()[0];
     const st=track&&track.getSettings?track.getSettings():{};
     const tier=st.width>=3800?'4K ':st.width>=2500?'2K ':st.width>=1900?'1080p ':'';
     const resTag=(st.width&&st.height)?`（${tier}${st.width}×${st.height}）`:'';
-    statusText.innerText=`✨ 電腦鏡頭已就緒${resTag}，準備好就按下拍照！`;
+    statusText.innerText=`✨ 鏡頭已就緒${resTag}，準備好就按下拍照！`;
     startPreviewLoop();
-  }catch(err){statusText.innerText="❌ 找不到電腦鏡頭或權限被拒（可點「📹 手機當鏡頭」掃碼使用）";}
+  }catch(err){
+    const name=(err&&err.name)||'';
+    if(name==='NotAllowedError'||name==='PermissionDeniedError'){
+      statusText.innerText="❌ 相機權限被拒絕：請至 iPad「設定 → Safari → 相機」設為允許，或點擊網址列 AA 允許相機";
+    }else if(name==='NotFoundError'||name==='DevicesNotFoundError'){
+      statusText.innerText="❌ 找不到可用鏡頭（可點「📹 手機當鏡頭」掃碼使用）";
+    }else if(name==='NotReadableError'||name==='TrackStartError'){
+      statusText.innerText="❌ 鏡頭正被其他 App 佔用中，請關閉其他相機程式後重試";
+    }else{
+      statusText.innerText=`❌ 無法啟動鏡頭（${name||'未知錯誤'}），請重新點擊「啟動本機／平板鏡頭」`;
+    }
+    camOverlay.style.display="flex";
+  }
 }
 
 let hostWakeLock=null,shutterAudioCtx=null;
